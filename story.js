@@ -6,9 +6,10 @@ const carriage = story.querySelector('.carriage');
 const carriageCaption = story.querySelector('.carriage-caption');
 const captionText = carriageCaption.querySelector('p');
 const chapterPaper = story.querySelector('.chapter-paper');
-const paperTransitions = [[.286, .355], [.625, .69], [.766, .835], [.896, .96]];
+// Longer windows make every paper turn readable on a deliberate scroll.
+const paperTransitions = [[.235, .39], [.805, .895], [.88, .95]];
 const paperChapter = chapterPaper.querySelector('.paper-chapter');
-const paperTitles = ['Живое общение', 'В вашем ритме', 'Люди и чувства', 'Теперь — ваша история'];
+const paperTitles = ['Живое общение', 'Люди и чувства', 'Теперь — ваша история'];
 const carriageMessage = 'Ваша история заслуживает красивого начала.';
 let typedCharacters = -1;
 const waveSprite = carriage.querySelector('[data-sprite="wave"]');
@@ -17,7 +18,7 @@ const waveSequence = [0, 1, 2, 3, 4, 5, 2, 1, 0, 1, 2, 3, 4, 5, 2, 1, 0];
 let spritesReady = false;
 
 // Decode both sheets before switching from the original static cutouts.
-Promise.all(['img/carriage-aligned-microphone-v2.png', 'img/dove-flap-sheet-v1.png'].map(src => {
+Promise.all(['img/carriage-aligned-microphone-v2.webp', 'img/dove-flap-sheet-v1.webp'].map(src => {
   const image = new Image();
   image.src = src;
   return image.decode();
@@ -220,7 +221,7 @@ function renderStory() {
     copy.style.translate = '0 ' + ((1 - textIn) * 14 - textOut * 14) + 'px';
 
     const art = scene.querySelector('.art');
-    const artIn = formats ? ease(range(progress, .64, .68)) : arriving;
+    const artIn = formats ? ease(range(progress, .64, .68)) : (scene.id === 'contacts' ? ease(range(progress, .95, .975)) : arriving);
     art.style.setProperty('--drift-x', ((1 - artIn) * 5 - leaving * 5) + 'vw');
     art.style.setProperty('--drift-y', (1 - artIn) * 15 + 'px');
     art.style.setProperty('--art-scale', 1 + leaving * .025);
@@ -379,7 +380,8 @@ function restoreHash() {
 addEventListener('scroll', scheduleRender, {passive: true});
 addEventListener('resize', resizeStory);
 addEventListener('hashchange', restoreHash);
-reducedMotion.addEventListener('change', resizeStory);
+if (typeof reducedMotion.addEventListener === 'function') reducedMotion.addEventListener('change', resizeStory);
+else if (typeof reducedMotion.addListener === 'function') reducedMotion.addListener(resizeStory);
 resizeStory();
 if (location.hash) requestAnimationFrame(restoreHash);
 
