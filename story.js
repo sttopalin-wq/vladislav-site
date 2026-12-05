@@ -107,10 +107,10 @@ function updateScrollColors(progress) {
     const textPalette = luminance > .179 ? colorStops[6] : colorStops[5];
     for (const key of ['ink', 'muted', 'accent', 'accentSoft']) colors[key] = blendColor(textPalette[key], textPalette[key], 0);
   }
-  themeRoot.style.colorScheme = luminance > .179 ? 'light' : 'dark';
   const signature = Object.values(colors).flat().join(',');
   if (signature === appliedColors) return;
   appliedColors = signature;
+  themeRoot.style.colorScheme = luminance > .179 ? 'light' : 'dark';
 
   for (const [key, property] of Object.entries(colorProperties)) {
     themeRoot.style.setProperty(property, 'rgb(' + colors[key].join(',') + ')');
@@ -123,9 +123,6 @@ function updateScrollColors(progress) {
   themeRoot.style.setProperty('--accent-hover', 'rgba(' + accent + ',.08)');
   themeRoot.style.setProperty('--glow', 'rgba(' + accent + ',.075)');
   themeRoot.style.setProperty('--backdrop', 'rgba(' + background + ',.88)');
-  if (browserTheme) {
-    browserTheme.content = '#' + colors.bg.map(channel => channel.toString(16).padStart(2, '0')).join('');
-  }
 }
 
 
@@ -206,7 +203,12 @@ function renderStory() {
     const arriving = index === 0 ? 1 : ease(range(progress, start - .022, start + .022));
     const leaving = ease(range(progress, end - .022, end + .022));
     const opacity = arriving * (1 - leaving);
+    const wasHidden = scene.style.visibility === 'hidden';
     setLayer(scene, opacity);
+    if (opacity <= .005 && wasHidden) {
+      if (progress >= start) current = index;
+      return;
+    }
     scene.inert = opacity < .5;
 
     const formats = scene.id === 'formats';
@@ -290,11 +292,30 @@ function scheduleRender() {
   }
 }
 
-function resizeStory() {
+let lastWidth = innerWidth;
+let lastHeight = innerHeight;
+
+function resizeStory(event) {
+  const isResizeEvent = event && event.type === 'resize';
+  const widthChanged = innerWidth !== lastWidth;
+  const heightDelta = Math.abs(innerHeight - lastHeight);
+  lastWidth = innerWidth;
+  lastHeight = innerHeight;
+
+  if (isResizeEvent && !widthChanged && heightDelta < 160) {
+    scrollRange = Math.max(1, story.offsetHeight - stage.offsetHeight);
+    renderStory();
+    return;
+  }
+
   const wasPinned = pinned;
   const savedProgress = lastProgress;
   pinned = !reducedMotion.matches && innerHeight >= 620;
   story.classList.toggle('is-pinned', pinned);
+  story.style.removeProperty('height');
+  if (pinned) {
+    story.style.height = story.offsetHeight + 'px';
+  }
   scrollRange = Math.max(1, story.offsetHeight - stage.offsetHeight);
   if (!pinned) {
     carriage.classList.remove('is-riding');
