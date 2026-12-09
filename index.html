@@ -15,10 +15,10 @@
 <link rel="preload" href="img/hero-portrait-cutout-v1.webp" as="image">
 <link rel="preload" href="img/carriage-aligned-microphone-v2.webp" as="image">
 <link rel="preload" href="img/dove-flap-sheet-v1.webp" as="image">
-<link rel="stylesheet" href="story.css?v=34">
-<link rel="stylesheet" href="hero.css?v=20">
+<link rel="stylesheet" href="story.css?v=38">
+<link rel="stylesheet" href="hero.css?v=27">
 <script src="site-config.js?v=11" defer></script>
-<script src="story.js?v=41" defer></script>
+<script src="story.js?v=42" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#story">К содержанию</a>
@@ -57,6 +57,20 @@
     <div class="copy">
       <p class="hero-intro">Козерог, вдруг это важно.<br>Ведущий мероприятий по всей России и за границей<br><span>(но это не точно)</span></p>
       <div class="actions"><button class="button" type="button" data-open>Обсудить дату</button></div>
+      <div class="zodiac-cards" aria-label="Расклад по звёздам: почему Козерог">
+        <button class="zodiac-card" type="button" aria-expanded="false">
+          <span class="card-front"><span class="card-num">I</span><span class="card-name">Юмор</span><span class="card-tap">Открыть</span></span>
+          <span class="card-back">Шучу так, что смеются и друзья, и бабушки — без неловких пауз.</span>
+        </button>
+        <button class="zodiac-card" type="button" aria-expanded="false">
+          <span class="card-front"><span class="card-num">II</span><span class="card-name">Контроль</span><span class="card-tap">Открыть</span></span>
+          <span class="card-back">Тайминг и подрядчики на мне. Вы просто отдыхаете на своей свадьбе.</span>
+        </button>
+        <button class="zodiac-card" type="button" aria-expanded="false">
+          <span class="card-front"><span class="card-num">III</span><span class="card-name">Лёгкость</span><span class="card-tap">Открыть</span></span>
+          <span class="card-back">Никаких заученных тостов — только живое общение и ваша история.</span>
+        </button>
+      </div>
     </div>
     <div class="art"><img src="img/hero-portrait-cutout-v1.webp" alt="Владислав Логвиненко в чёрном костюме улыбается" width="1024" height="1536" fetchpriority="high"></div>
     <a class="hero-video" href="#live" id="work-link">
@@ -145,7 +159,7 @@
     <span class="scene-label">Знакомство</span>
     <button type="button" data-direction="1" aria-label="Следующая сцена">Далее</button>
   </nav>
-  <div class="scroll-hint">Прокрутите, чтобы продолжить</div>
+  <button class="scroll-hint" type="button" data-direction="1">Листать историю <span aria-hidden="true">↓</span></button>
   <div class="progress-track" aria-hidden="true"><span></span></div>
 </div>
 </main>

@@ -378,6 +378,13 @@ document.addEventListener('keydown', event => {
     menuToggle.focus();
   }
 });
+document.querySelectorAll('.zodiac-card').forEach(card => {
+  card.addEventListener('click', () => {
+    const flipped = card.classList.toggle('is-flipped');
+    card.setAttribute('aria-expanded', String(flipped));
+  });
+});
+
 document.addEventListener('click', event => {
   const direction = event.target.closest('[data-direction]');
   if (direction) {
