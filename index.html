@@ -12,9 +12,8 @@
 <link rel="preload" href="fonts/prata-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/golos-text-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts.css?v=26">
+<link rel="preload" href="img/tarot-card.jpg" as="image" fetchpriority="high">
 <link rel="preload" href="img/hero-portrait-cutout-v1.webp" as="image">
-<link rel="preload" href="img/carriage-aligned-microphone-v2.webp" as="image">
-<link rel="preload" href="img/dove-flap-sheet-v1.webp" as="image">
 <link rel="stylesheet" href="story.css?v=40">
 <link rel="stylesheet" href="hero.css?v=33">
 <script src="site-config.js?v=11" defer></script>
@@ -29,10 +28,10 @@
   </div>
   <button class="tarot-card" id="tarot-card" type="button" aria-label="Нажмите, чтобы перевернуть карту">
     <span class="tarot-face tarot-front">
-      <img src="img/tarot-card.jpg" alt="Карта Таро: Идеальная дата — Нажми на меня">
+      <img src="img/tarot-card.jpg" alt="Карта Таро: Идеальная дата — Нажми на меня" fetchpriority="high">
     </span>
     <span class="tarot-face tarot-back">
-      <img src="img/tarot-card-back.jpg" alt="Владислав Логвиненко — Лучший ведущий свадеб">
+      <img src="img/tarot-card-back.jpg" alt="Владислав Логвиненко — Лучший ведущий свадеб" decoding="async">
     </span>
   </button>
 </div>
