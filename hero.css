@@ -13,9 +13,9 @@
 .tarot-front img, .tarot-back img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .tarot-back { transform: rotateY(180deg); background: #342a35; }
 @media (max-width: 760px) {
-  .tarot-copy { left: 7vw; top: 12%; transform: none; width: 86vw; }
-  .tarot-copy h2 { font-size: clamp(26px, 7.5vw, 36px); margin: 6px 0 8px; }
-  .tarot-card { left: 50%; top: auto; bottom: 7%; height: 52svh; }
+  .tarot-copy { left: 7vw; top: 10%; transform: none; width: 86vw; }
+  .tarot-copy h2 { font-size: clamp(24px, 7vw, 34px); margin: 6px 0 8px; }
+  .tarot-card { left: 71%; top: 34%; bottom: auto; height: 53%; max-width: 66vw; }
 }
 
 /* Opening poster. The name is behind the portrait, controls stay in front. */
