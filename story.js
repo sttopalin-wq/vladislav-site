@@ -398,9 +398,9 @@ if (tarotIntro && tarotCard) {
       tarotCard.style.transform = `translate(calc(-50% + ${dx}px), ${dy}px) scale(${scale}) rotateY(180deg)`;
       setTimeout(() => {
         tarotIntro.classList.add('is-done');
-        setTimeout(() => tarotIntro.remove(), 450);
-      }, 750);
-    }, 600);
+        setTimeout(() => tarotIntro.remove(), 650);
+      }, 1050);
+    }, 1050);
   });
 }
 
