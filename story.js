@@ -395,7 +395,7 @@ if (tarotIntro && tarotCard) {
       const scale = Math.max(.5, Math.min(1.5, artRect.height / Math.max(1, cardRect.height)));
       tarotIntro.classList.add('is-fading');
       tarotCard.classList.add('is-docking');
-      tarotCard.style.transform = `translate(${dx}px, ${dy}px) scale(${scale}) rotateY(180deg)`;
+      tarotCard.style.transform = `translate(calc(-50% + ${dx}px), ${dy}px) scale(${scale}) rotateY(180deg)`;
       setTimeout(() => {
         tarotIntro.classList.add('is-done');
         setTimeout(() => tarotIntro.remove(), 450);
