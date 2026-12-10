@@ -289,5 +289,6 @@ dialog .direct-telegram { margin: 22px 0 0 14px; }
   .is-pinned .format-environment { opacity: .10; }
   .is-pinned .weddings .art { left: 43%; width: 70vw; }
   .is-pinned .couple-photo { border-width: 4px; border-bottom-width: 12px; }
-  .is-pinned .contacts .art { top: 60%; height: 25%; }
+  .is-pinned .contacts .art { top: 54%; height: 30%; }
+  .is-pinned .contacts .copy [data-telegram], .is-pinned .contacts .copy [data-phone] { display: block; width: fit-content; margin: 8px 0 0; }
 }
