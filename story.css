@@ -283,11 +283,11 @@ dialog .direct-telegram { margin: 22px 0 0 14px; }
 .is-pinned .couple-photo { rotate: 5deg; border: 6px solid #eee4d5; border-bottom-width: 20px; }
 @media (max-width: 760px) {
   .is-pinned .hero .art { left: 62%; width: 72vw; top: 49%; height: 36%; }
-  .is-pinned .about .art { left: 61%; width: 68vw; top: 50%; height: 34%; }
+  .is-pinned .about .art { left: 61%; width: 68vw; top: 56%; height: 29%; }
   .is-pinned .formats .copy { width: 84vw; }
   .is-pinned .formats .art { left: 62%; top: 61%; width: 63vw; height: 24%; border-width: 5px; border-bottom-width: 15px; }
   .is-pinned .format-environment { opacity: .10; }
   .is-pinned .weddings .art { left: 43%; width: 70vw; }
   .is-pinned .couple-photo { border-width: 4px; border-bottom-width: 12px; }
-  .is-pinned .contacts .art { top: 54%; height: 30%; }
+  .is-pinned .contacts .art { top: 60%; height: 25%; }
 }

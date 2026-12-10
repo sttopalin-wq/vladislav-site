@@ -88,7 +88,7 @@
   .zodiac-card .card-front { flex-direction: row; align-items: center; gap: 8px; width: 100%; }
   .zodiac-card .card-tap { margin-left: auto; font-size: 10px; }
   .hero .button { padding: 10px 15px; }
-  .hero-video { left: 7vw; top: 76%; width: 32vw; max-width: 155px; }
+  .hero-video { left: 7vw; top: 66%; width: 32vw; max-width: 155px; }
   .hero-video-label { font-size: 13px; }
   .hero-video-label > span { font-size: 12px; }
   .hero-paper { bottom: -129%; }
