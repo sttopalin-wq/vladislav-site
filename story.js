@@ -385,22 +385,22 @@ if (tarotIntro && tarotCard) {
   tarotCard.addEventListener('click', () => {
     if (tarotStarted) return;
     tarotStarted = true;
-    tarotCard.classList.add('is-flipped');
+    const targetArt = document.querySelector('.hero .art');
+    const cardRect = tarotCard.getBoundingClientRect();
+    const artRect = targetArt ? targetArt.getBoundingClientRect() : cardRect;
+    const dx = (artRect.left + artRect.width / 2) - (cardRect.left + cardRect.width / 2);
+    const dy = (artRect.top + artRect.height / 2) - (cardRect.top + cardRect.height / 2);
+    const scale = Math.max(.5, Math.min(1.5, artRect.height / Math.max(1, cardRect.height)));
+    tarotIntro.classList.add('is-fading');
+    tarotCard.classList.add('is-docking');
+    tarotCard.style.transform = `translate(calc(-50% + ${dx}px), ${dy}px) scale(${scale})`;
     setTimeout(() => {
-      const targetArt = document.querySelector('.hero .art');
-      const cardRect = tarotCard.getBoundingClientRect();
-      const artRect = targetArt ? targetArt.getBoundingClientRect() : cardRect;
-      const dx = (artRect.left + artRect.width / 2) - (cardRect.left + cardRect.width / 2);
-      const dy = (artRect.top + artRect.height / 2) - (cardRect.top + cardRect.height / 2);
-      const scale = Math.max(.5, Math.min(1.5, artRect.height / Math.max(1, cardRect.height)));
-      tarotIntro.classList.add('is-fading');
-      tarotCard.classList.add('is-docking');
       tarotCard.style.transform = `translate(calc(-50% + ${dx}px), ${dy}px) scale(${scale}) rotateY(180deg)`;
       setTimeout(() => {
         tarotIntro.classList.add('is-done');
         setTimeout(() => tarotIntro.remove(), 450);
-      }, 620);
-    }, 850);
+      }, 750);
+    }, 600);
   });
 }
 
