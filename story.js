@@ -41,8 +41,6 @@ const previous = story.querySelector('[data-direction="-1"]');
 const next = story.querySelector('[data-direction="1"]');
 const scrollHint = story.querySelector('.scroll-hint');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const menuToggle = document.querySelector('.menu-toggle');
-const mobileMenu = document.querySelector('.mobile-menu');
 const formatTabs = [...document.querySelectorAll('[data-format-index]')];
 const formatPanels = [...document.querySelectorAll('.format-panel')];
 const environments = [...document.querySelectorAll('[data-environment]')];
@@ -343,6 +341,59 @@ function resizeStory(event) {
   renderStory();
 }
 
+let scrollAnimation = 0;
+let stepLockUntil = 0;
+function animateScroll(target, duration = 1100) {
+  cancelAnimationFrame(scrollAnimation);
+  const from = scrollY;
+  const began = performance.now();
+  const tick = now => {
+    const t = Math.min(1, (now - began) / duration);
+    scrollTo({top: from + (target - from) * ease(t), behavior: 'instant'});
+    if (t < 1) scrollAnimation = requestAnimationFrame(tick);
+  };
+  scrollAnimation = requestAnimationFrame(tick);
+  stepLockUntil = performance.now() + duration + 150;
+}
+
+// One flick of the wheel or a swipe moves the story to the next scene.
+function storyOnScreen() {
+  const box = story.getBoundingClientRect();
+  return pinned && box.top <= 2 && box.bottom >= innerHeight - 2;
+}
+function sceneNow() {
+  const progress = clamp(-story.getBoundingClientRect().top / scrollRange);
+  let index = 0;
+  starts.forEach((start, i) => { if (progress >= start) index = i; });
+  return index;
+}
+function stepScene(dir) {
+  if (!storyOnScreen() || !document.body || document.querySelector('dialog[open]') || document.getElementById('tarot-intro')) return false;
+  const now = sceneNow();
+  const edge = (dir > 0 && now >= scenes.length - 1) || (dir < 0 && now <= 0);
+  if (edge) return false;
+  if (performance.now() >= stepLockUntil) goToScene(now + dir);
+  return true;
+}
+addEventListener('wheel', event => {
+  if (event.ctrlKey || Math.abs(event.deltaY) < Math.abs(event.deltaX)) return;
+  if (stepScene(Math.sign(event.deltaY))) event.preventDefault();
+}, {passive: false});
+let touchY = null;
+addEventListener('touchstart', event => { touchY = event.touches.length === 1 ? event.touches[0].clientY : null; }, {passive: true});
+addEventListener('touchmove', event => {
+  if (touchY === null || !storyOnScreen() || event.target.closest('dialog')) return;
+  const dy = touchY - event.touches[0].clientY;
+  const dir = Math.sign(dy);
+  const now = sceneNow();
+  const edge = (dir > 0 && now >= scenes.length - 1) || (dir < 0 && now <= 0);
+  if (!edge && !document.getElementById('tarot-intro')) event.preventDefault();
+  if (Math.abs(dy) > 36) {
+    touchY = null;
+    stepScene(dir);
+  }
+}, {passive: false});
+
 function goToScene(index, behavior = 'smooth') {
   if (index < 0 || index >= scenes.length) return;
   if (!pinned) {
@@ -350,13 +401,12 @@ function goToScene(index, behavior = 'smooth') {
     return;
   }
   const position = index === 0 ? 0 : Math.min(.995, starts[index] + (index === 3 ? .065 : .03));
-  scrollTo({top: scrollY + story.getBoundingClientRect().top + position * scrollRange, behavior});
+  const top = scrollY + story.getBoundingClientRect().top + position * scrollRange;
+  if (behavior === 'smooth') animateScroll(top);
+  else scrollTo({top, behavior});
 }
 
-function closeMenu() {
-  mobileMenu.hidden = true;
-  menuToggle.setAttribute('aria-expanded', 'false');
-}
+function closeMenu() {}
 
 function hashTarget(hash) {
   const legacyFormat = /^#format-([2-5])$/.exec(hash);
@@ -367,17 +417,6 @@ function hashTarget(hash) {
   return scenes.findIndex(scene => '#' + scene.id === hash);
 }
 
-menuToggle.addEventListener('click', () => {
-  const opening = mobileMenu.hidden;
-  mobileMenu.hidden = !opening;
-  menuToggle.setAttribute('aria-expanded', String(opening));
-});
-document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && !mobileMenu.hidden) {
-    closeMenu();
-    menuToggle.focus();
-  }
-});
 const tarotIntro = document.getElementById('tarot-intro');
 const tarotCard = document.getElementById('tarot-card');
 if (tarotIntro && tarotCard) {

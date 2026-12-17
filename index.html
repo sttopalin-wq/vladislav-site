@@ -14,17 +14,17 @@
 <link rel="stylesheet" href="fonts.css?v=26">
 <link rel="preload" href="img/tarot-card.jpg" as="image" fetchpriority="high">
 <link rel="preload" href="img/hero-portrait-cutout-v1.webp" as="image">
-<link rel="stylesheet" href="story.css?v=40">
-<link rel="stylesheet" href="hero.css?v=33">
+<link rel="stylesheet" href="story.css?v=41">
+<link rel="stylesheet" href="hero.css?v=34">
 <script src="site-config.js?v=11" defer></script>
-<script src="story.js?v=46" defer></script>
+<script src="story.js?v=47" defer></script>
 </head>
 <body>
 <div class="tarot-intro" id="tarot-intro" aria-label="Интерактивная карта Таро">
   <div class="tarot-copy">
     <p class="eyebrow">Расклад на ваш вечер</p>
     <h2>Ваш ведущий уже<br><em>выбран звёздами</em></h2>
-    <p>Нажмите на карту справа, чтобы открыть главный знак вашего праздника.</p>
+    <p class="tarot-hint"><span class="tarot-hint-text">Открой карту</span><span class="tarot-hint-arrow" aria-hidden="true"></span></p>
   </div>
   <button class="tarot-card" id="tarot-card" type="button" aria-label="Нажмите, чтобы перевернуть карту">
     <span class="tarot-face tarot-front">
@@ -40,14 +40,10 @@
   <button class="button" type="button" data-open>Обсудить дату</button>
   <a class="wordmark" href="#top" aria-label="Владислав Логвиненко — главная">ВЛ</a>
   <nav class="desktop-nav" aria-label="Основная навигация">
-    <a href="#top">Главная</a><a href="#about">Обо мне</a><a href="#live">В деле</a><a href="#formats">Форматы</a><a href="#weddings">Свадьбы</a><a href="#contacts">Контакты</a>
+    <a href="#top">Главная</a><a href="#about">Обо мне</a><a href="#live">Видео</a><a href="#weddings">Отзывы</a><a href="#contacts">Контакты</a>
   </nav>
   <span class="header-line" aria-hidden="true"></span>
-  <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu">Меню</button>
 </header>
-<nav class="mobile-menu" id="mobile-menu" aria-label="Мобильная навигация" hidden>
-  <a href="#top">Главная</a><a href="#about">Обо мне</a><a href="#live">В деле</a><a href="#formats">Форматы</a><a href="#weddings">Свадьбы</a><a href="#contacts">Контакты</a>
-</nav>
 <main id="story" class="story">
 <div class="stage">
   <div class="frame" aria-hidden="true"></div>
@@ -159,7 +155,7 @@
     <span class="scene-label">Знакомство</span>
     <button type="button" data-direction="1" aria-label="Следующая сцена">Далее</button>
   </nav>
-  <button class="scroll-hint" type="button" data-direction="1">Листать историю <span aria-hidden="true">↓</span></button>
+  <button class="scroll-hint" type="button" data-direction="1"><b class="hint-desktop">Крутите вниз</b><b class="hint-touch">Свайпните вверх</b> <span aria-hidden="true">↓</span></button>
   <div class="progress-track" aria-hidden="true"><span></span></div>
 </div>
 </main>
