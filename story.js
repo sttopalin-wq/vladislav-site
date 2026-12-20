@@ -735,6 +735,7 @@ function fitSceneArt() {
     const art = scene.querySelector('.art');
     if (!copy || !art) return;
     art.style.top = ''; art.style.height = '';
+    if (scene.classList.contains('hero')) return;
     if (!mobile) return;
     const cs = getComputedStyle(art);
     const wantTop = parseFloat(cs.top);
