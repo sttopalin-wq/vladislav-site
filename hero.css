@@ -26,7 +26,7 @@
   .tarot-card { left: 50%; top: auto; bottom: 7%; height: 52svh; max-width: 74vw; }
   .tarot-hint { flex-direction: column; align-items: flex-start; gap: 10px; }
   .tarot-hint-arrow { width: 2px; height: 44px; animation-name: tarot-nudge-down; }
-  .tarot-hint-arrow::after { right: auto; top: auto; bottom: 0; left: -7px; transform: rotate(135deg); transform-origin: 70% 30%; }
+  .tarot-hint-arrow::after { right: auto; top: auto; bottom: 1px; left: -6px; width: 12px; height: 12px; border: 0; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); transform-origin: 50% 50%; }
   @keyframes tarot-nudge-down { 0%, 100% { translate: 0 0; } 50% { translate: 0 10px; } }
 }
 

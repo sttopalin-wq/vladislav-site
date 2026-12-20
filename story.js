@@ -408,7 +408,12 @@ const tarotArrow = document.querySelector('.tarot-hint-arrow');
 function fitTarotArrow() {
   if (!tarotArrow || !tarotCard) return;
   tarotArrow.style.width = '';
-  if (innerWidth <= 760) return;
+  tarotArrow.style.height = '';
+  if (innerWidth <= 760) {
+    const h = tarotCard.getBoundingClientRect().top - tarotArrow.getBoundingClientRect().top - 14;
+    if (h > 30) tarotArrow.style.height = Math.round(Math.min(h, 120)) + 'px';
+    return;
+  }
   const w = tarotCard.getBoundingClientRect().left - tarotArrow.getBoundingClientRect().left - 18;
   if (w > 40) tarotArrow.style.width = Math.round(w) + 'px';
 }
