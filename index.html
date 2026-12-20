@@ -14,10 +14,10 @@
 <link rel="stylesheet" href="fonts.css?v=26">
 <link rel="preload" href="img/tarot-card.jpg" as="image" fetchpriority="high">
 <link rel="preload" href="img/hero-portrait-cutout-v1.webp" as="image">
-<link rel="stylesheet" href="story.css?v=41">
-<link rel="stylesheet" href="hero.css?v=34">
+<link rel="stylesheet" href="story.css?v=49">
+<link rel="stylesheet" href="hero.css?v=35">
 <script src="site-config.js?v=11" defer></script>
-<script src="story.js?v=47" defer></script>
+<script src="story.js?v=58" defer></script>
 </head>
 <body>
 <div class="tarot-intro" id="tarot-intro" aria-label="Интерактивная карта Таро">
@@ -31,18 +31,15 @@
       <img src="img/tarot-card.jpg" alt="Карта Таро: Идеальная дата — Нажми на меня" fetchpriority="high">
     </span>
     <span class="tarot-face tarot-back">
-      <img src="img/tarot-card-back.jpg" alt="Владислав Логвиненко — Лучший ведущий свадеб" decoding="async">
+      <img src="img/tarot-card-back-v2.jpg" alt="Владислав Логвиненко — ведущий свадеб" decoding="async">
     </span>
   </button>
 </div>
 <a class="skip-link" href="#story">К содержанию</a>
 <header class="header">
-  <button class="button" type="button" data-open>Обсудить дату</button>
-  <a class="wordmark" href="#top" aria-label="Владислав Логвиненко — главная">ВЛ</a>
   <nav class="desktop-nav" aria-label="Основная навигация">
-    <a href="#top">Главная</a><a href="#about">Обо мне</a><a href="#live">Видео</a><a href="#weddings">Отзывы</a><a href="#contacts">Контакты</a>
+    <a href="#top">Главная</a><a href="#about">Обо мне</a><a href="#videos">Видео</a><a href="#reviews">Отзывы</a><button class="nav-cta" type="button" data-open>Оставить заявку</button>
   </nav>
-  <span class="header-line" aria-hidden="true"></span>
 </header>
 <main id="story" class="story">
 <div class="stage">
@@ -66,7 +63,7 @@
     <h1 class="poster-title" id="hero-title"><span>Владислав</span><em>Логвиненко</em></h1>
     <div class="copy">
       <p class="hero-intro">Козерог, вдруг это важно.<br>Ведущий мероприятий по всей России и за границей<br><span>(но это не точно)</span></p>
-      <div class="actions"><button class="button" type="button" data-open>Обсудить дату</button></div>
+      <div class="actions"><button class="button" type="button" data-open>Оставить заявку</button></div>
     </div>
     <div class="art"><img src="img/hero-portrait-cutout-v1.webp" alt="Владислав Логвиненко в чёрном костюме улыбается" width="1024" height="1536" fetchpriority="high"></div>
     <a class="hero-video" href="#live" id="work-link">
@@ -77,9 +74,10 @@
   </section>
 
   <section class="scene about" id="about" data-at=".16" data-label="Обо мне" aria-labelledby="about-title">
-    <div class="copy"><p class="eyebrow">Человек за микрофоном</p><h2 id="about-title">Легко быть<br> <em>собой</em></h2>
-      <p>Сначала узнаю вашу пару и то, что для вас важно. Из ваших историй собирается сценарий вечера.</p>
-      <ul class="principles"><li>Обсуждаем идеи вместе</li><li>Оставляем гостям свободу</li><li>Продумываем ритм вечера</li></ul>
+    <div class="copy"><p class="eyebrow">Козерог, вдруг это важно!</p><h2 id="about-title">Легко быть<br> <em>собой</em></h2>
+      <ul class="principles"><li>Интеллигентно смешно</li><li>Вовремя умею молчать</li><li>Занимался бальными танцами 18 лет</li><li>Лучший молодой ведущий России 2018</li><li>Нахожу подход к любому поколению и статусу гостей</li><li>Для меня Ваше событие не очередное, а единственное, поэтому подготовку мы начнём сразу же после первой встречи</li></ul>
+      <dl class="stats"><div><dt>5</dt><dd>стран</dd></div><div><dt>17</dt><dd>городов России</dd></div><div><dt>1000+</dt><dd>мероприятий</dd></div></dl>
+      <a class="text-link about-photos" href="#gallery">Смотреть фото с мероприятий ↓</a>
     </div>
     <div class="art"><img src="img/portrait-hangers.jpg" alt="Владислав улыбается, держа вешалки с костюмами" width="640" height="960" loading="lazy" decoding="async"></div>
   </section>
@@ -146,7 +144,7 @@
   </section>
 
   <section class="scene contacts" id="contacts" data-at=".93" data-label="Ваша дата" aria-labelledby="contacts-title">
-    <div class="copy"><p class="eyebrow">Продолжение начинается с вас</p><h2 id="contacts-title">Теперь —<br> <em>ваша история</em></h2><p>Ваши люди. Ваши чувства. Ваш вечер.<br>Расскажите о дате и ваших идеях — вместе придумаем, как всё будет.</p><div class="actions"><button class="button" type="button" data-open>Обсудить дату</button></div><div class="contact-alternatives"><a class="text-link" data-telegram hidden>Написать в Telegram</a><a class="text-link" data-phone hidden>Позвонить</a></div></div>
+    <div class="copy"><p class="eyebrow">Продолжение начинается с вас</p><h2 id="contacts-title">Теперь —<br> <em>ваша история</em></h2><p>Ваши люди. Ваши чувства. Ваш вечер.<br>Расскажите о дате и ваших идеях — вместе придумаем, как всё будет.</p><div class="actions"><button class="button" type="button" data-open>Оставить заявку</button></div><div class="contact-alternatives"><a class="text-link" data-telegram hidden>Написать в Telegram</a><a class="text-link" data-phone hidden>Позвонить</a></div></div>
     <div class="art"><img src="img/portrait-forest.jpg" alt="Владислав в смокинге среди зелени и светящихся люстр" width="853" height="1280"></div>
   </section>
 
@@ -159,7 +157,124 @@
   <div class="progress-track" aria-hidden="true"><span></span></div>
 </div>
 </main>
-<footer><span>Владислав Логвиненко</span><span>Ведущий свадеб · Москва</span><button type="button" data-open>Обсудить дату</button><a data-telegram hidden>Telegram</a><a data-phone hidden>Позвонить</a><a href="#top">Наверх</a></footer>
+
+<section class="videos" id="videos" aria-labelledby="videos-title">
+  <p class="eyebrow">Видео</p>
+  <h2 id="videos-title">Владислав <em>в деле</em></h2>
+  <div class="vid-long">
+<button class="vid-tile vid-wide" type="button" data-video="456239934" data-extra="&t=3m4s" data-ratio="wide"><img src="img/video/v456239934.webp" alt="Владислав в деле" loading="lazy" decoding="async"><span class="vid-title">Владислав в деле</span></button>
+<button class="vid-tile vid-wide" type="button" data-video="456239642" data-extra="" data-ratio="wide"><img src="img/video/v456239642.webp" alt="Ритм, атмосфера моих свадеб" loading="lazy" decoding="async"><span class="vid-title">Ритм, атмосфера моих свадеб</span></button>
+  </div>
+  <div class="vid-clips">
+<button class="vid-tile" type="button" data-video="456240267" data-ratio="tall"><img src="img/video/v456240267.webp" alt="Церемония" loading="lazy" decoding="async"><span class="vid-title">Церемония</span></button>
+<button class="vid-tile" type="button" data-video="456240429" data-ratio="tall"><img src="img/video/v456240429.webp" alt="Про тёщу" loading="lazy" decoding="async"><span class="vid-title">Про тёщу</span></button>
+<button class="vid-tile" type="button" data-video="456240929" data-ratio="tall"><img src="img/video/v456240929.webp" alt="Необычный гость на свадьбе" loading="lazy" decoding="async"><span class="vid-title">Необычный гость на свадьбе</span></button>
+<button class="vid-tile" type="button" data-video="456240947" data-ratio="tall"><img src="img/video/v456240947.webp" alt="Привет, Андрей" loading="lazy" decoding="async"><span class="vid-title">Привет, Андрей</span></button>
+<button class="vid-tile" type="button" data-video="456240914" data-ratio="tall"><img src="img/video/v456240914.webp" alt="Что-то смешное" loading="lazy" decoding="async"><span class="vid-title">Что-то смешное</span></button>
+<button class="vid-tile" type="button" data-video="456240955" data-ratio="tall"><img src="img/video/v456240955.webp" alt="Интересно, но ничего не понятно" loading="lazy" decoding="async"><span class="vid-title">Интересно, но ничего не понятно</span></button>
+<button class="vid-tile" type="button" data-video="456241000" data-ratio="tall"><img src="img/video/v456241000.webp" alt="Церемония: речь жениха" loading="lazy" decoding="async"><span class="vid-title">Церемония: речь жениха</span></button>
+<button class="vid-tile" type="button" data-video="456241452" data-ratio="tall"><img src="img/video/v456241452.webp" alt="Товарищ судья" loading="lazy" decoding="async"><span class="vid-title">Товарищ судья</span></button>
+<button class="vid-tile" type="button" data-video="456241277" data-ratio="tall"><img src="img/video/v456241277.webp" alt="Про телефоны" loading="lazy" decoding="async"><span class="vid-title">Про телефоны</span></button>
+<button class="vid-tile" type="button" data-video="456241463" data-ratio="tall"><img src="img/video/v456241463.webp" alt="Мама невесты приехала раньше" loading="lazy" decoding="async"><span class="vid-title">Мама невесты приехала раньше</span></button>
+<button class="vid-tile" type="button" data-video="456240981" data-ratio="tall"><img src="img/video/v456240981.webp" alt="На церемонии" loading="lazy" decoding="async"><span class="vid-title">На церемонии</span></button>
+<button class="vid-tile" type="button" data-video="456240907" data-ratio="tall"><img src="img/video/v456240907.webp" alt="Счастье, эмоции, стиль" loading="lazy" decoding="async"><span class="vid-title">Счастье, эмоции, стиль</span></button>
+  </div>
+</section>
+<dialog id="video-dialog" aria-label="Видео"><button class="photo-close" type="button" aria-label="Закрыть">✕</button><div class="video-frame"><iframe title="Видео" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe></div></dialog>
+
+<section class="gallery" id="gallery" aria-labelledby="gallery-title">
+  <p class="eyebrow">Свадьбы и мероприятия</p>
+  <h2 id="gallery-title">Живые <em>моменты</em></h2>
+  <div class="gal-grid">
+<button class="gal-item" type="button" data-full="img/gallery/g01-f.webp"><img src="img/gallery/g01-t.webp" width="560" height="840" loading="lazy" decoding="async" alt="Владислав на мероприятии, фото 1"></button>
+<button class="gal-item" type="button" data-full="img/gallery/g02-f.webp"><img src="img/gallery/g02-t.webp" width="560" height="840" loading="lazy" decoding="async" alt="Владислав на мероприятии, фото 2"></button>
+<button class="gal-item" type="button" data-full="img/gallery/g03-f.webp"><img src="img/gallery/g03-t.webp" width="560" height="751" loading="lazy" decoding="async" alt="Владислав на мероприятии, фото 3"></button>
+<button class="gal-item" type="button" data-full="img/gallery/g04-f.webp"><img src="img/gallery/g04-t.webp" width="560" height="841" loading="lazy" decoding="async" alt="Владислав на мероприятии, фото 4"></button>
+<button class="gal-item" type="button" data-full="img/gallery/g05-f.webp"><img src="img/gallery/g05-t.webp" width="560" height="840" loading="lazy" decoding="async" alt="Владислав на мероприятии, фото 5"></button>
+<button class="gal-item" type="button" data-full="img/gallery/g06-f.webp"><img src="img/gallery/g06-t.webp" width="560" height="784" loading="lazy" decoding="async" alt="Владислав на мероприятии, фото 6"></button>
+<button class="gal-item" type="button" data-full="img/gallery/g07-f.webp"><img src="img/gallery/g07-t.webp" width="560" height="783" loading="lazy" decoding="async" alt="Владислав на мероприятии, фото 7"></button>
+<button class="gal-item" type="button" data-full="img/gallery/g08-f.webp"><img src="img/gallery/g08-t.webp" width="560" height="840" loading="lazy" decoding="async" alt="Владислав на мероприятии, фото 8"></button>
+<button class="gal-item" type="button" data-full="img/gallery/g09-f.webp"><img src="img/gallery/g09-t.webp" width="560" height="840" loading="lazy" decoding="async" alt="Владислав на мероприятии, фото 9"></button>
+<button class="gal-item" type="button" data-full="img/gallery/g10-f.webp"><img src="img/gallery/g10-t.webp" width="560" height="840" loading="lazy" decoding="async" alt="Владислав на мероприятии, фото 10"></button>
+<button class="gal-item" type="button" data-full="img/gallery/g11-f.webp"><img src="img/gallery/g11-t.webp" width="560" height="747" loading="lazy" decoding="async" alt="Владислав на мероприятии, фото 11"></button>
+<button class="gal-item" type="button" data-full="img/gallery/g12-f.webp"><img src="img/gallery/g12-t.webp" width="560" height="699" loading="lazy" decoding="async" alt="Владислав на мероприятии, фото 12"></button>
+<button class="gal-item" type="button" data-full="img/gallery/g13-f.webp"><img src="img/gallery/g13-t.webp" width="560" height="840" loading="lazy" decoding="async" alt="Владислав на мероприятии, фото 13"></button>
+<button class="gal-item" type="button" data-full="img/gallery/g14-f.webp"><img src="img/gallery/g14-t.webp" width="560" height="840" loading="lazy" decoding="async" alt="Владислав на мероприятии, фото 14"></button>
+<button class="gal-item" type="button" data-full="img/gallery/g15-f.webp"><img src="img/gallery/g15-t.webp" width="560" height="840" loading="lazy" decoding="async" alt="Владислав на мероприятии, фото 15"></button>
+<button class="gal-item" type="button" data-full="img/gallery/g16-f.webp"><img src="img/gallery/g16-t.webp" width="560" height="747" loading="lazy" decoding="async" alt="Владислав на мероприятии, фото 16"></button>
+<button class="gal-item" type="button" data-full="img/gallery/g17-f.webp"><img src="img/gallery/g17-t.webp" width="560" height="840" loading="lazy" decoding="async" alt="Владислав на мероприятии, фото 17"></button>
+<button class="gal-item" type="button" data-full="img/gallery/g18-f.webp"><img src="img/gallery/g18-t.webp" width="560" height="700" loading="lazy" decoding="async" alt="Владислав на мероприятии, фото 18"></button>
+<button class="gal-item" type="button" data-full="img/gallery/g19-f.webp"><img src="img/gallery/g19-t.webp" width="560" height="840" loading="lazy" decoding="async" alt="Владислав на мероприятии, фото 19"></button>
+<button class="gal-item" type="button" data-full="img/gallery/g20-f.webp"><img src="img/gallery/g20-t.webp" width="560" height="699" loading="lazy" decoding="async" alt="Владислав на мероприятии, фото 20"></button>
+<button class="gal-item" type="button" data-full="img/gallery/g21-f.webp"><img src="img/gallery/g21-t.webp" width="560" height="840" loading="lazy" decoding="async" alt="Владислав на мероприятии, фото 21"></button>
+<button class="gal-item" type="button" data-full="img/gallery/g22-f.webp"><img src="img/gallery/g22-t.webp" width="560" height="840" loading="lazy" decoding="async" alt="Владислав на мероприятии, фото 22"></button>
+<button class="gal-item" type="button" data-full="img/gallery/g23-f.webp"><img src="img/gallery/g23-t.webp" width="560" height="642" loading="lazy" decoding="async" alt="Владислав на мероприятии, фото 23"></button>
+<button class="gal-item" type="button" data-full="img/gallery/g24-f.webp"><img src="img/gallery/g24-t.webp" width="560" height="839" loading="lazy" decoding="async" alt="Владислав на мероприятии, фото 24"></button>
+<button class="gal-item" type="button" data-full="img/gallery/g25-f.webp"><img src="img/gallery/g25-t.webp" width="560" height="840" loading="lazy" decoding="async" alt="Владислав на мероприятии, фото 25"></button>
+<button class="gal-item" type="button" data-full="img/gallery/g26-f.webp"><img src="img/gallery/g26-t.webp" width="560" height="840" loading="lazy" decoding="async" alt="Владислав на мероприятии, фото 26"></button>
+<button class="gal-item" type="button" data-full="img/gallery/g27-f.webp"><img src="img/gallery/g27-t.webp" width="560" height="840" loading="lazy" decoding="async" alt="Владислав на мероприятии, фото 27"></button>
+<button class="gal-item" type="button" data-full="img/gallery/g28-f.webp"><img src="img/gallery/g28-t.webp" width="560" height="840" loading="lazy" decoding="async" alt="Владислав на мероприятии, фото 28"></button>
+<button class="gal-item" type="button" data-full="img/gallery/g29-f.webp"><img src="img/gallery/g29-t.webp" width="560" height="840" loading="lazy" decoding="async" alt="Владислав на мероприятии, фото 29"></button>
+  </div>
+</section>
+<dialog id="photo-dialog" aria-label="Фото"><button class="photo-close" type="button" aria-label="Закрыть">✕</button><img alt=""></dialog>
+
+<section class="reviews" id="reviews" aria-labelledby="reviews-title">
+  <p class="eyebrow">Отзывы</p>
+  <h2 id="reviews-title">Слова <em>молодожёнов</em></h2>
+  <div class="rev-grid">
+<article class="rev"><p class="rev-text">Хочется сказать ОГРОМНОЕ СПАСИБО Владу за нашу свадьбу! Он действительно сделал наш день запоминающимся! 😍 Мы с мужем хотели такого ведущего, чтобы был с нами на одной волне! И мы его нашли!!! Максимально приятный и понимающий и самое главное, что может найти подход к любому человеку. Влад смог сделать свадьбу по-настоящему веселой и в тоже время трогательной! Влад умеет слышать пожелания жениха и невесты. Все было как мы хотели и даже ЛУЧШЕ! Всем гостям понравилось, что ведущий со всеми пообщался, наладил контакт, был максимально дружелюбен и приветлив!!! P.S. Также Влад посоветовал нам всю свою команду, и мы ни разу не пожалели об этом!!! Вся команда настоящих профессионалов с большой душой 😎 ЕСЛИ ВЫ ИЩИТЕ ВЕДУЩЕГО НА СВОЮ СВАДЬБУ СОВЕТУЮ ОТ ВСЕХ ДУШИ! ❤️❤️❤️</p><p class="rev-by">Отзыв из Instagram</p><button class="rev-more" type="button" hidden>Читать полностью</button></article>
+<article class="rev"><p class="rev-text">Выбору ведущего мы уделили очень много внимания, но когда увидели промо-ролик Влада, поняли, что это именно тот человек, который нам нужен! Влад настоящий профессионал своего дела, невероятно харизматичный, интеллигентный и с отличным чувством юмора. Он потрясающе провел выездную регистрацию и само торжество! Все конкурсы были необычными, интересными и ненавязчивыми. Влад весь вечер находился на одной волне с гостями и выкладывался на все 100%. Он сумел найти подход абсолютно к каждому, все остались в полном восторге. Уже с начала мероприятия и ещё неделю после свадьбы к нам подходили друзья и родственники, и говорили какой у нас был нереальный ведущий))) Влад, спасибо тебе огромное, ты сделал наш день. Эмоции переполняют до сих пор!</p><p class="rev-by">Отзыв из Instagram</p><button class="rev-more" type="button" hidden>Читать полностью</button></article>
+<article class="rev"><p class="rev-text">Наша свадьба была 22 октября 2021г, планировался уютный веселый праздник на 25 человек с самыми близкими и друзьями) нам было очень важно найти ведущего, который сможет объединить людей разных возрастов, чтобы каждому было комфортно)) Влад — первый ведущий, с которым мы созвонились и обсудили мероприятие, и сразу же поняли, что хотим чтобы именно он провёл нашу свадьбу)) нам понравилось абсолютно все — от подготовки (Влад был всегда на связи, советовал как что сделать лучше, подсказывал много идей) до самого праздника)) все гости отметили, что ведущий — огромный молодец, с отличным чувством юмора, индивидуальным подходом к каждому, нам понравились все активности, все прошло весело, не банально, красиво, в общем, как мы и хотели! Влад, огромное тебе спасибо за этот день! Ни разу не пожалели, что выбрали тебя, спасибо, что учёл все наши пожелания и поддерживал на всех этапах)) отдельная благодарность диджею Михаилу! Гости танцевали, пели, отдыхали) обязательно будем рекомендовать ребят всем знакомым)))</p><p class="rev-by">Отзыв из Instagram</p><button class="rev-more" type="button" hidden>Читать полностью</button></article>
+<article class="rev"><p class="rev-text">Взрывается мозг от выбора ведущего? Никак не можете определиться? У всех комментарии лестные как под копирку? Ребята, закрывайте все вкладки! Вы на странице нужного человека! Мы часами листали анкеты и назначали встречи. Но Владислав влез в очередь первым и просто вырвал право провести нашу свадьбу. И знаете что? Мы в восторге! Все наши гости от 15 до 80 в восхищении! Даже бабушка подошла и спросила: “Где вы нашли этого парня? Я хочу танцевать!” Этот человек король импровизации, который чувствует течение праздника. Направляет его в нужное русло. Влад понимает гостей и помогает им раскрепоститься. На вашей свадьбе все будут рваться танцевать! А к нам даже пришли невеста и гости из соседнего зала и пустились с нами в пляс. Пусть вас больше не терзают сомнения. Владислав — это тот, кто вам нужен.</p><p class="rev-by">Отзыв из Instagram</p><button class="rev-more" type="button" hidden>Читать полностью</button></article>
+<article class="rev"><p class="rev-text">Король вечеринок Влад, я знаю, что я бессовестная и пишу тебе отзыв уже 2 месяца ?? Но зато какой… Знаете как мы нашли нашего ведущего? Да и визажиста, ресторан, фотографа и тд Ну практически за 5 мин на след день после подачи заявления в ЗАГС, но сейчас речь конкретно о Владе Я вот считаю, что нашла в нем родственную душу, который с полуслова понял, что нам надо, как развеселить гостей, на чем акцентировать внимание и как намекнуть, что пора бы уже и отзыв написать? 7го ноября в 9 утра мне пришла смс, обычная смс’ка, на которые я уж лет 5 как не обращаю внимание и оно было с примерным содержанием «доброе утро, наслаждайся каждой минутой этого прекрасного дня… ваш ведущий» И вот тут мое сердце окончательно растаяло от внимания и заботы, которыми Влад окружил нас и до назначенного дня и во время. Когда мы уже приехали в ресторан готово было все, хотя организатора у нас не было, все делали мы с мужем и с Владом, он знал все все детали, кого как звать и что откуда должно свистнуть и щелкнуть в нужный момент. Знаете как любая невеста я волновалась, а вдруг гости не найдут общий язык, а вдруг Влад что-то забудет, не понравятся шутки и тд… но мне настолько все понравилось, особенно, Влад, твой диалог с моей мамой и твои шуточки про гугл и путешествия, что мне элементарно не хотелось, чтобы вечер заканчивался??? Не знаю запомнились ли мы тебе как пара, но ты нам точно запомнился Тебя уже даже в Эстонию хотят забрать мои друзья на их свадьбы? Теперь сижу и думаю какой бы найти повод, чтоб позвать тебя ещё раз ведущим?</p><p class="rev-by">Отзыв из Instagram</p><button class="rev-more" type="button" hidden>Читать полностью</button></article>
+<article class="rev"><p class="rev-text">Долго не могла написать этот комментарий нашему ведущему, потому что даже не знала с чего начать… Наша свадьба прошла как один миг, помню только, что была бесконечно счастлива, а от ведущего была в полном восторге, наверное ни когда так не смеялась. Ни на секунду не пожалела, что выбрала именно Влада и его команду. Они профессионалы своего дела. Очень ответственный, надежный, остроумный, веселый, заводной и еще много, что можно сказать о нашем ведущем. Влад спасибо тебе огромное, что именно ты разделил с нами наш особенный день. Желаю всем встретить того самого, который сделает ваш день не забываемым!!! Ты действительно ЛУЧШИЙ!!!</p><p class="rev-by">Отзыв из Instagram</p><button class="rev-more" type="button" hidden>Читать полностью</button></article>
+<article class="rev"><p class="rev-text">Так Мы отошли И готовы бесконечно благодарить тебя! Все, абсолютно все гости сказали, что это было оооочень тепло и уютно! Все в восторге от атмосферы, которая царила, благодаря тебе! Все, как я себе и представляла! Спасибо тебе за всю проделанную работу! За твое мастерство подстраиваться под все ситуации и гостей 🙈 Мы в восхищении! Спасибище тебе просто огромное за то, что сделал наш день таким, каким мы даже представить не могли! Ты навсегда в наших сердечках 🫶</p><p class="rev-by">Отзыв из Instagram</p><button class="rev-more" type="button" hidden>Читать полностью</button></article>
+<article class="rev"><p class="rev-text">Влад, привет) Просто волшебно 😍 мне каждая секунда понравилась, было очень комфортно и легко. И я говорила, что готова была уже на следующий день ещё раз свадьбу сделать 😀 Спасибо тебе огромное! ❤️ я всем буду советовать тебя! Гостям тоже всё очень понравилось) они особенно отметили, что ты перед церемонией подходил, разговаривал, знакомился - это очень располагает. Кстати, я говорила, что ты вёл свадьбу у моих друзей, но они сказали, что нет, и у них был другой ведущий. Я не знаю, как ты оказался у меня в голове 😀 Но мы очень рады, что тебя ухватили!</p><p class="rev-by">Отзыв из Instagram</p><button class="rev-more" type="button" hidden>Читать полностью</button></article>
+  </div>
+  <p class="rev-all"><a class="text-link" href="https://www.instagram.com/s/aGlnaGxpZ2h0OjE3ODU2MzY3NDQ4NjU3MDQz" target="_blank" rel="noopener">Все отзывы в Instagram →</a> <span class="rev-sep" aria-hidden="true">·</span> <a class="text-link" href="https://vk.ru/wall61488431_13053" target="_blank" rel="noopener">Видео-отзыв во ВКонтакте →</a> <span class="rev-sep" aria-hidden="true">·</span> <a class="text-link" href="https://vk.ru/wall61488431_12893" target="_blank" rel="noopener">Ещё видео-отзыв →</a></p>
+</section>
+
+<section class="duo" id="duo" aria-labelledby="duo-title">
+  <p class="eyebrow">Для вас двоих</p>
+  <h2 id="duo-title">Каждому — <em>своё</em></h2>
+  <div class="duo-grid">
+    <div class="duo-card">
+      <h3>Для невест</h3>
+      <ul>
+        <li>Давайте сделаем так, чтобы круто было вам!</li>
+        <li>Спокойствие на каждом этапе подготовки</li>
+        <li>Знаю, как сделать так, чтобы родители не переживали</li>
+        <li>Слушайте только себя!</li>
+        <li>Расскажу разные идеи для разных традиций</li>
+        <li>Лёгкость и ненавязчивость</li>
+        <li>Буду стараться так, чтобы потом ещё и крёстным меня позвали</li>
+      </ul>
+    </div>
+    <div class="duo-card">
+      <h3>Для жениха</h3>
+      <button class="gift" type="button" id="gift-button" aria-expanded="false" aria-controls="gift-text">
+        <span class="gift-stage" aria-hidden="true">
+          <span class="gift-glow"></span>
+          <span class="gift-car"><span class="gift-car-shadow"></span></span>
+          <span class="gift-box"></span>
+        </span>
+        <span class="gift-label">Тебе подарок — нажми</span>
+      </button>
+      <p class="gift-text" id="gift-text" hidden>Просто доверься ей и наслаждайся процессом подготовки. Чтобы было легко, дарю тебе настойку — все ингредиенты собраны своими руками на своём участке.</p>
+    </div>
+  </div>
+  <div class="duo-style">
+    <h3>Стиль проведения</h3>
+    <ul>
+      <li>Разговорный жанр</li>
+      <li>Ненавязчивость</li>
+      <li>Знаю всё о гостях, но применяю это точечно</li>
+      <li>Импровизация</li>
+    </ul>
+  </div>
+</section>
+<footer><span>Владислав Логвиненко</span><span>Ведущий свадеб · Москва</span><button type="button" data-open>Оставить заявку</button><a data-telegram hidden>Telegram</a><a data-phone hidden>Позвонить</a><a href="#top">Наверх</a></footer>
 
 <dialog id="contact-dialog" aria-labelledby="dialog-title">
   <div class="dialog-layout">

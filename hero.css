@@ -6,6 +6,7 @@
 .tarot-copy h2 { margin: 8px 0 14px; font-size: clamp(32px, 3.6vw, 56px); line-height: 1.08; color: var(--ink); }
 .tarot-copy h2 em { color: var(--accent); font-style: italic; }
 .tarot-hint { margin: 0; display: flex; align-items: center; gap: 14px; color: var(--accent-soft); font: 400 clamp(20px, 2vw, 30px)/1.2 var(--serif); }
+.tarot-hint-text { flex: none; white-space: nowrap; }
 .tarot-hint-arrow { flex: 0 0 auto; width: clamp(60px, 9vw, 150px); height: 2px; background: currentColor; position: relative; animation: tarot-nudge 1.4s ease-in-out infinite; }
 .tarot-hint-arrow::after { content: ''; position: absolute; right: 0; top: -7px; width: 14px; height: 14px; border-top: 2px solid currentColor; border-right: 2px solid currentColor; transform: rotate(45deg); transform-origin: 70% 30%; }
 @keyframes tarot-nudge { 0%, 100% { translate: 0 0; } 50% { translate: 14px 0; } }

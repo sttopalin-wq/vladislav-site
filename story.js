@@ -343,7 +343,7 @@ function resizeStory(event) {
 
 let scrollAnimation = 0;
 let stepLockUntil = 0;
-function animateScroll(target, duration = 1100) {
+function animateScroll(target, duration = 1800) {
   cancelAnimationFrame(scrollAnimation);
   const from = scrollY;
   const began = performance.now();
@@ -379,21 +379,6 @@ addEventListener('wheel', event => {
   if (event.ctrlKey || Math.abs(event.deltaY) < Math.abs(event.deltaX)) return;
   if (stepScene(Math.sign(event.deltaY))) event.preventDefault();
 }, {passive: false});
-let touchY = null;
-addEventListener('touchstart', event => { touchY = event.touches.length === 1 ? event.touches[0].clientY : null; }, {passive: true});
-addEventListener('touchmove', event => {
-  if (touchY === null || !storyOnScreen() || event.target.closest('dialog')) return;
-  const dy = touchY - event.touches[0].clientY;
-  const dir = Math.sign(dy);
-  const now = sceneNow();
-  const edge = (dir > 0 && now >= scenes.length - 1) || (dir < 0 && now <= 0);
-  if (!edge && !document.getElementById('tarot-intro')) event.preventDefault();
-  if (Math.abs(dy) > 36) {
-    touchY = null;
-    stepScene(dir);
-  }
-}, {passive: false});
-
 function goToScene(index, behavior = 'smooth') {
   if (index < 0 || index >= scenes.length) return;
   if (!pinned) {
@@ -419,6 +404,18 @@ function hashTarget(hash) {
 
 const tarotIntro = document.getElementById('tarot-intro');
 const tarotCard = document.getElementById('tarot-card');
+const tarotArrow = document.querySelector('.tarot-hint-arrow');
+function fitTarotArrow() {
+  if (!tarotArrow || !tarotCard) return;
+  tarotArrow.style.width = '';
+  if (innerWidth <= 760) return;
+  const w = tarotCard.getBoundingClientRect().left - tarotArrow.getBoundingClientRect().left - 18;
+  if (w > 40) tarotArrow.style.width = Math.round(w) + 'px';
+}
+fitTarotArrow();
+addEventListener('resize', fitTarotArrow);
+addEventListener('load', fitTarotArrow);
+
 if (tarotIntro && tarotCard) {
   let tarotStarted = false;
   tarotCard.addEventListener('click', () => {
@@ -637,4 +634,87 @@ document.querySelector('#edit-message').addEventListener('click', () => {
   result.hidden = true;
   form.hidden = false;
   form.elements.name.focus();
+});
+
+const giftButton = document.getElementById('gift-button');
+if (giftButton) {
+  const giftBox = giftButton.querySelector('.gift-box');
+  const giftCar = giftButton.querySelector('.gift-car');
+  const giftText = document.getElementById('gift-text');
+  const frame = (element, index) => { element.style.backgroundPosition = (index % 2) * 100 + '% ' + Math.floor(index / 2) * 50 + '%'; };
+  let giftTimers = [];
+  let giftAnimation = null;
+  const later = (fn, ms) => giftTimers.push(setTimeout(fn, ms));
+  const settle = () => { frame(giftBox, 5); frame(giftCar, 0); giftCar.style.opacity = 1; giftCar.style.transform = 'none'; giftText.hidden = false; giftText.classList.add('is-shown'); };
+  const resetGift = () => {
+    giftTimers.forEach(clearTimeout); giftTimers = [];
+    if (giftAnimation) giftAnimation.cancel();
+    giftButton.classList.remove('is-open', 'is-busy');
+    giftButton.setAttribute('aria-expanded', 'false');
+    frame(giftBox, 0); giftCar.style.opacity = 0; giftCar.style.transform = '';
+    giftText.classList.remove('is-shown'); giftText.hidden = true;
+  };
+  giftButton.addEventListener('click', () => {
+    if (giftButton.classList.contains('is-busy')) return;
+    if (giftButton.classList.contains('is-open')) { resetGift(); return; }
+    giftButton.classList.add('is-open');
+    giftButton.setAttribute('aria-expanded', 'true');
+    if (reducedMotion.matches) { settle(); return; }
+    giftButton.classList.add('is-busy');
+    giftText.hidden = false;
+    // Box: shake, lid lifts, burst of light, open.
+    [[0, 1], [140, 2], [280, 1], [420, 2], [560, 1], [700, 3], [900, 4], [1350, 5]].forEach(([ms, index]) => later(() => frame(giftBox, index), ms));
+    // Car: enters from beyond the left edge of the screen, dust frames while moving, brakes clean.
+    later(() => {
+      const startX = -(giftCar.getBoundingClientRect().right + 40);
+      frame(giftCar, 3);
+      giftCar.style.opacity = 1;
+      giftAnimation = giftCar.animate([{ transform: 'translateX(' + startX + 'px)' }, { transform: 'translateX(0)' }], { duration: 2400, easing: 'cubic-bezier(.16,.7,.2,1)', fill: 'forwards' });
+      let step = 0;
+      const dust = setInterval(() => { frame(giftCar, 3 + (step++ % 3)); }, 90);
+      giftTimers.push(dust);
+      later(() => { clearInterval(dust); frame(giftCar, 2); }, 2000);
+      later(() => frame(giftCar, 0), 2250);
+    }, 1000);
+    later(() => { giftText.classList.add('is-shown'); }, 3300);
+    later(() => giftButton.classList.remove('is-busy'), 3500);
+  });
+}
+const photoDialog = document.getElementById('photo-dialog');
+if (photoDialog) {
+  const photoImg = photoDialog.querySelector('img');
+  document.querySelectorAll('.gal-item').forEach(item => item.addEventListener('click', () => {
+    photoImg.src = item.dataset.full;
+    photoImg.alt = item.querySelector('img').alt;
+    photoDialog.showModal();
+  }));
+  photoDialog.addEventListener('click', () => photoDialog.close());
+}
+
+const videoDialog = document.getElementById('video-dialog');
+if (videoDialog) {
+  const frame = videoDialog.querySelector('iframe');
+  const box = videoDialog.querySelector('.video-frame');
+  document.querySelectorAll('.vid-tile').forEach(tile => tile.addEventListener('click', () => {
+    box.classList.toggle('is-tall', tile.dataset.ratio === 'tall');
+    frame.title = tile.querySelector('img').alt;
+    frame.src = 'https://vk.com/video_ext.php?oid=61488431&id=' + tile.dataset.video + '&hd=2&autoplay=1' + (tile.dataset.extra || '');
+    videoDialog.showModal();
+  }));
+  const stopVideo = () => { frame.src = 'about:blank'; };
+  videoDialog.addEventListener('close', stopVideo);
+  videoDialog.addEventListener('click', event => { if (event.target === videoDialog) videoDialog.close(); });
+  videoDialog.querySelector('.photo-close').addEventListener('click', () => videoDialog.close());
+}
+
+document.querySelectorAll('.rev').forEach(card => {
+  const text = card.querySelector('.rev-text');
+  const more = card.querySelector('.rev-more');
+  const check = () => { if (!card.classList.contains('is-open')) more.hidden = text.scrollHeight <= text.clientHeight + 1; };
+  more.addEventListener('click', () => {
+    const open = card.classList.toggle('is-open');
+    more.textContent = open ? 'Свернуть' : 'Читать полностью';
+  });
+  check();
+  addEventListener('resize', check);
 });
