@@ -723,3 +723,34 @@ document.querySelectorAll('.rev').forEach(card => {
   check();
   addEventListener('resize', check);
 });
+
+/* Mobile only: keep scene photos below their text on short screens (iPhone Safari bars) */
+function fitSceneArt() {
+  const stage = document.querySelector('.is-pinned .stage');
+  if (!stage) return;
+  const mobile = innerWidth <= 760;
+  const stageH = stage.clientHeight;
+  stage.querySelectorAll('.scene').forEach((scene) => {
+    const copy = scene.querySelector('.copy');
+    const art = scene.querySelector('.art');
+    if (!copy || !art) return;
+    art.style.top = ''; art.style.height = '';
+    if (!mobile) return;
+    const cs = getComputedStyle(art);
+    const wantTop = parseFloat(cs.top);
+    const wantH = parseFloat(cs.height);
+    const copyBottom = copy.offsetTop + copy.offsetHeight;
+    const limit = stageH - 77 - 12;
+    const minTop = copyBottom + 14;
+    if (wantTop >= minTop && wantTop + wantH <= limit) return;
+    const top = Math.max(wantTop, minTop);
+    const h = Math.max(Math.min(wantH, limit - top), 90);
+    art.style.top = Math.round(top) + 'px';
+    art.style.height = Math.round(h) + 'px';
+  });
+}
+fitSceneArt();
+addEventListener('resize', fitSceneArt);
+addEventListener('load', fitSceneArt);
+addEventListener('orientationchange', () => setTimeout(fitSceneArt, 300));
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitSceneArt);

@@ -377,7 +377,7 @@ dialog .direct-telegram { margin: 22px 0 0 14px; }
   .vid-clips { grid-template-columns: repeat(2, 1fr); gap: 10px; }
   .vid-title { font-size: 13px; padding: 30px 10px 10px; }
 }
-.vid-long .vid-tile:first-child::after { content: '▶'; position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 56px; height: 56px; display: grid; place-items: center; padding-left: 4px; border-radius: 50%; background: rgba(35,28,38,.6); color: #fff; font-size: 22px; pointer-events: none; }
+.vid-long .vid-tile:first-child::after { content: '▶'; position: absolute; left: 50%; top: 50%; translate: -50% -50%; background: none; border-radius: 0; width: auto; height: auto; padding: 0; color: #fff; font-size: 34px; line-height: 1; text-shadow: 0 1px 8px rgba(0,0,0,.55); pointer-events: none; }
 
 /* Gift: box opens, car drives in */
 .duo { overflow-x: clip; }
@@ -416,3 +416,19 @@ dialog .direct-telegram { margin: 22px 0 0 14px; }
 .rev-all { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
 .rev-sep { color: var(--muted); }
 @media (max-width: 760px) { .about-photos { margin-top: 8px; font-size: 13px; } .rev-sep { display: none; } .rev-all { flex-direction: column; align-items: flex-start; } }
+
+/* Mobile only, short screens (iPhone Safari with bars): tighter text so photos don't collide */
+@media (max-width: 760px) and (max-height: 700px) {
+  .is-pinned .copy, .is-pinned .hero .copy, .is-pinned .about .copy, .is-pinned .live .copy, .is-pinned .formats .copy, .is-pinned .weddings .copy, .is-pinned .contacts .copy { top: 12%; }
+  .is-pinned .scene h2 { font-size: 27px; margin-bottom: 10px; }
+  .is-pinned .copy > p:not(.eyebrow) { font-size: 15px; line-height: 1.4; }
+  .is-pinned .about .principles { margin-top: 10px; }
+  .is-pinned .about .principles li { padding: 3px 0; font-size: 12.5px; line-height: 1.25; }
+  .is-pinned .about .stats { margin-top: 8px; gap: 14px; }
+  .is-pinned .about .stats dt { font-size: 24px; }
+  .is-pinned .about .stats dd { font-size: 12px; margin-top: 2px; }
+  .about-photos { margin-top: 6px; font-size: 12.5px; }
+  .is-pinned .hero h1 { font-size: clamp(30px, 8.4vw, 38px); margin-bottom: 10px; }
+  .is-pinned .hero .actions { margin-top: 12px; }
+  .is-pinned .contacts .actions { margin-top: 12px; }
+}
