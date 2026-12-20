@@ -202,7 +202,7 @@ dialog .direct-telegram { margin: 22px 0 0 14px; }
   .text-link { font-size: 14px; }
   .principles { margin-top: 18px; }
   .principles li { padding: 6px 0; font-size: 14px; }
-  .is-pinned { height: 1000vh; --carriage-stop-x: 6vw; }
+  .is-pinned { height: 1400vh; --carriage-stop-x: 6vw; }
   .is-pinned .copy, .is-pinned .hero .copy, .is-pinned .about .copy, .is-pinned .live .copy, .is-pinned .formats .copy, .is-pinned .weddings .copy, .is-pinned .contacts .copy { left: 8vw; top: 14%; width: 84vw; }
   .is-pinned .scene h2 { font-size: 32px; line-height: 1.18; margin-bottom: 16px; }
   .is-pinned .copy h2 br { display: none; }
