@@ -751,3 +751,9 @@ dialog .direct-telegram { margin: 22px 0 0 14px; }
   .side-him .gift .gift-label, .is-pinned .side-him .gift .gift-label, .side-him .gift-glow { display: none; }
   .is-pinned .side-him .gift-car { width: 94%; }
 }
+@media (max-width: 760px) {
+  .is-pinned .him-note, .is-pinned .him-note.is-in { opacity: 0; translate: 18px 10px; }
+  .is-pinned .him-note.is-on, .is-pinned .him-note.is-in.is-on { opacity: 1; translate: 0 0; }
+  .is-pinned .him-word { opacity: 0; transition: opacity .45s ease; }
+  .is-pinned .him-word.is-on { opacity: 1; }
+}

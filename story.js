@@ -51,6 +51,15 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const config = window.SITE_CONFIG || {};
 const duoPanel = story.querySelector('.duo-panel');
 const herSteps = [...story.querySelectorAll('.side-her .chain li')];
+// His note stays one text; its words are wrapped so that phones can bring them in one after another.
+const himNote = document.getElementById('gift-text');
+const himWords = himNote.textContent.trim().split(/\s+/).map(word => {
+  const span = document.createElement('span');
+  span.className = 'him-word';
+  span.textContent = word;
+  return span;
+});
+himNote.replaceChildren(...himWords.flatMap((span, n) => n ? [' ', span] : [span]));
 const strips = [['gallery', .255, .335], ['live', .405, .52]].map(([id, from, to]) => ({track: document.querySelector('#' + id + ' .strip-track'), from, to}));
 // Stops for one wheel flick on desktop: every chapter plus the long ones in the middle.
 const stops = [0, .145, .26, .2975, .335, .41, .52, .625, .73, .835];
@@ -375,6 +384,11 @@ function renderStory() {
   setLayer(duoPanel, duoOpacity);
   setInert(duoPanel, duoOpacity < .5);
   herSteps.forEach((step, n) => step.classList.toggle('is-in', progress >= .668 + n * .009));
+  if (phone.matches) {
+    // Same stretch of scroll as her seven steps: the frame with the first one, the last word with the last one.
+    himNote.classList.toggle('is-on', progress >= .668);
+    himWords.forEach((word, n) => word.classList.toggle('is-on', progress >= .670 + n / himWords.length * .054));
+  }
   const phase = progress < .59 ? 'arrival' : progress < .72 ? 'message' : progress < .755 ? 'wave' : 'departure';
   if (carriage.dataset.phase !== phase) carriage.dataset.phase = phase;
   if (spritesReady) {
