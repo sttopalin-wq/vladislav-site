@@ -190,11 +190,21 @@ function unwarp(p) {
   return u / (1 + SLOW_EXTRA);
 }
 
+// Photos of later scenes start loading only as the story approaches them.
+const deferredImages = [...document.querySelectorAll('img[data-src]')].map(img => ({img, at: Number(img.closest('[data-at]').dataset.at)}));
+function wakeImages(progress) {
+  for (let i = deferredImages.length - 1; i >= 0; i--) {
+    const {img, at} = deferredImages[i];
+    if (progress >= at - .14) { img.src = img.dataset.src; deferredImages.splice(i, 1); }
+  }
+}
+
 function renderStory() {
   scheduled = false;
   const length = pinned ? scrollRange : Math.max(1, story.offsetHeight - innerHeight);
   const raw = clamp(-story.getBoundingClientRect().top / length);
   const progress = pinned ? warp(raw) : raw;
+  if (deferredImages.length) wakeImages(pinned ? progress : 1);
   updateScrollColors(progress);
   story.style.setProperty('--hero-turn', pinned ? ease(range(progress, .025, .12)) : 0);
   if (!pinned) return;

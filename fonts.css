@@ -4,7 +4,7 @@
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url(fonts/literata-regular.ttf) format('truetype');
+  src: url(fonts/literata-regular.woff2) format('woff2');
 }
 
 /* Golos Text — cyrillic-ext */
