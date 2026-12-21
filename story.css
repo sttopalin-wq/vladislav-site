@@ -650,7 +650,10 @@ dialog .direct-telegram { margin: 22px 0 0 14px; }
   .strip-hint { display: none; }
   .strip-hint-touch { display: block; font-size: 14px; }
   .link-button { min-height: 32px; }
-  .is-pinned .scene .strip, .strip { overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .strip { overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .is-pinned .scene .strip { touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  .strip .gal-item { aspect-ratio: var(--ratio); }
+  .strip .gal-item img { width: 100%; }
   .strip::-webkit-scrollbar { display: none; }
   .strip .gal-item:not(.is-best) { display: none; }
   .gal-all { display: grid; place-items: center; flex: none; width: 150px; height: 100%; padding: 12px; border: 1px solid var(--accent); border-radius: 3px; background: none; color: var(--accent-soft); font: 400 22px/1.2 var(--serif); }

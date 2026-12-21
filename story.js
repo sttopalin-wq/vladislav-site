@@ -171,6 +171,7 @@ function wakeImages(progress) {
   for (let i = 0; i < deferredImages.length; i++) {
     const {img, at} = deferredImages[i];
     if (progress < at - .14 || (phone.matches && img.closest('.gal-item:not(.is-best)'))) continue;
+    if (phone.matches) img.loading = 'eager';
     img.src = phone.matches && img.dataset.srcM || img.dataset.src;
     deferredImages.splice(i--, 1);
   }
@@ -181,8 +182,68 @@ let stripsDirty = true;
 strips.forEach(strip => strip.track.addEventListener('load', () => { stripsDirty = true; scheduleRender(); }, true));
 function measureStrips() {
   stripsDirty = false;
-  strips.forEach(strip => { strip.distance = Math.max(0, strip.track.scrollWidth - strip.track.parentElement.clientWidth); });
+  strips.forEach(strip => {
+    const before = strip.distance;
+    strip.distance = Math.max(0, strip.track.scrollWidth - strip.track.parentElement.clientWidth);
+    // A new width keeps the same photo under the finger.
+    if (before && strip.travel !== undefined) { strip.travel *= strip.distance / before; strip.x *= strip.distance / before; }
+  });
 }
+
+// Phone rows: the finger and the page scroll move one shared offset that can never leave the row.
+// (A native sideways scroller moved from both sides at once went blank in Safari on iPhone.)
+function moveStrip(strip, x) {
+  strip.x = Math.max(0, Math.min(strip.distance, x));
+  put(strip.track, 'transform', 'translate3d(' + (-strip.x).toFixed(1) + 'px,0,0)');
+}
+document.querySelectorAll('.gal-item img').forEach(img => img.parentElement.style.setProperty('--ratio', img.getAttribute('width') + ' / ' + img.getAttribute('height')));
+strips.forEach(strip => {
+  const row = strip.track.parentElement;
+  let pointer = null, startX = 0, startOffset = 0, lastX = 0, lastTime = 0, speed = 0, dragged = false, glide = 0;
+  row.addEventListener('pointerdown', event => {
+    cancelAnimationFrame(glide);
+    dragged = false;
+    if (!pinned || !phone.matches || !event.isPrimary || event.pointerType === 'mouse' || strip.x === undefined) return;
+    pointer = event.pointerId;
+    startX = lastX = event.clientX;
+    startOffset = strip.x;
+    lastTime = event.timeStamp;
+    speed = 0;
+  });
+  row.addEventListener('pointermove', event => {
+    if (event.pointerId !== pointer) return;
+    if (!dragged) {
+      if (Math.abs(event.clientX - startX) < 6) return;
+      dragged = true;
+      startX = event.clientX;
+      startOffset = strip.x;
+    }
+    const time = Math.max(1, event.timeStamp - lastTime);
+    speed = speed * .4 + (lastX - event.clientX) / time * .6;
+    lastX = event.clientX;
+    lastTime = event.timeStamp;
+    moveStrip(strip, startOffset + startX - event.clientX);
+  });
+  const release = event => {
+    if (event.pointerId !== pointer) return;
+    pointer = null;
+    if (!dragged || event.type === 'pointercancel' || event.timeStamp - lastTime > 90) return;
+    let previous = performance.now();
+    const step = now => {
+      const time = Math.min(40, now - previous);
+      previous = now;
+      const from = strip.x;
+      moveStrip(strip, from + speed * time);
+      speed *= Math.exp(-time / 325);
+      if (Math.abs(speed) > .02 && (time === 0 || strip.x !== from)) glide = requestAnimationFrame(step);
+    };
+    glide = requestAnimationFrame(step);
+  };
+  row.addEventListener('pointerup', release);
+  row.addEventListener('pointercancel', release);
+  // A swipe that ends on a photo must not open it.
+  row.addEventListener('click', event => { if (dragged) { dragged = false; event.preventDefault(); event.stopPropagation(); } }, true);
+});
 
 let heroTurn = '';
 function renderStory() {
@@ -230,7 +291,7 @@ function renderStory() {
     const formats = scene.id === 'formats';
     const textStart = formats ? .80 : start;
     const textIn = index === 0 ? 1 : ease(range(progress, textStart + .003, textStart + .023));
-    const copyEnd = scene.id === 'live' ? .54 : end;
+    const copyEnd = scene.id === 'live' ? (phone.matches ? .562 : .54) : end;
     const textOut = ease(range(progress, copyEnd - .023, copyEnd - .003));
     const copy = scene.querySelector('.copy');
     const textOpacity = textIn * (1 - textOut);
@@ -242,7 +303,7 @@ function renderStory() {
     const artIn = formats ? ease(range(progress, .78, .82)) : arriving;
     put(art, 'translate', ((1 - artIn) * 5 - leaving * 5).toFixed(3) + 'vw ' + ((1 - artIn) * 15).toFixed(2) + 'px');
     put(art, 'scale', +(1 + leaving * .025).toFixed(5));
-    const artOpacity = scene.id === 'live' ? artIn * (1 - ease(range(progress, .52, .555))) : artIn;
+    const artOpacity = scene.id === 'live' ? artIn * (1 - ease(phone.matches ? range(progress, .54, .565) : range(progress, .52, .555))) : artIn;
     put(art, 'opacity', +artOpacity.toFixed(4));
     setInert(art, artOpacity < .5);
     if (formats) {
@@ -258,12 +319,11 @@ function renderStory() {
       put(strip.track, 'transform', 'translate3d(' + (-travel).toFixed(1) + 'px,0,0)');
       return;
     }
-    // On phones the strip is a real swipeable row: the page scroll only nudges it on from wherever the finger left it.
-    put(strip.track, 'transform', 'none');
-    const row = strip.track.parentElement;
-    if (strip.travel === undefined) { strip.travel = travel; row.scrollLeft = travel; return; }
-    const shift = Math.trunc(travel - strip.travel);
-    if (shift) { strip.travel += shift; row.scrollLeft += shift; }
+    // On phones the page scroll only nudges the row on from wherever the finger left it.
+    if (strip.travel === undefined) { strip.travel = travel; moveStrip(strip, travel); return; }
+    const shift = travel - strip.travel;
+    strip.travel = travel;
+    if (Math.abs(shift) > .01) moveStrip(strip, strip.x + shift);
   });
 
   // Arrival, a fixed stop for the message, then the carriage lifts and the two columns unfold under it.
@@ -345,7 +405,7 @@ function resizeStory(event) {
     return;
   }
 
-  strips.forEach(strip => { strip.travel = undefined; strip.track.parentElement.scrollLeft = 0; });
+  strips.forEach(strip => { strip.travel = strip.x = undefined; strip.track.parentElement.scrollLeft = 0; });
   const wasPinned = pinned;
   const savedProgress = lastProgress;
   pinned = !reducedMotion.matches && innerHeight >= 620;
