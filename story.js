@@ -171,7 +171,7 @@ function wakeImages(progress) {
   for (let i = 0; i < deferredImages.length; i++) {
     const {img, at} = deferredImages[i];
     if (progress < at - .14 || (phone.matches && img.closest('.gal-item:not(.is-best)'))) continue;
-    if (phone.matches) { img.loading = 'eager'; img.decoding = 'sync'; }
+    if (phone.matches) img.loading = 'eager';
     img.src = phone.matches && img.dataset.srcM || img.dataset.src;
     deferredImages.splice(i--, 1);
   }
@@ -180,21 +180,35 @@ function wakeImages(progress) {
 // Strip widths are measured once (and again after resize or a photo loads), never mid-frame.
 let stripsDirty = true;
 strips.forEach(strip => strip.track.addEventListener('load', () => { stripsDirty = true; scheduleRender(); }, true));
+// The row ends where its last card ends. The track's own width is not trusted: iPhone Safari makes it far wider
+// than the cards, and the row then slid off the screen and left an empty page.
+function stripLength({track}) {
+  let last = track.lastElementChild;
+  while (last && !last.offsetWidth) last = last.previousElementSibling;
+  if (!last) return 0;
+  const end = last.getBoundingClientRect().right - track.getBoundingClientRect().left;
+  return end + parseFloat(getComputedStyle(track).paddingRight) - track.parentElement.clientWidth;
+}
 function measureStrips() {
   stripsDirty = false;
   strips.forEach(strip => {
     const before = strip.distance;
-    strip.distance = Math.max(0, strip.track.scrollWidth - strip.track.parentElement.clientWidth);
+    strip.distance = Math.max(0, stripLength(strip));
     // A new width keeps the same photo under the finger.
     if (before && strip.travel !== undefined) { strip.travel *= strip.distance / before; moveStrip(strip, strip.x * strip.distance / before); }
   });
 }
 
+// The iPhone toolbar changes the height of the rows, and with it the width of every card.
+if (window.ResizeObserver) {
+  const watcher = new ResizeObserver(() => { stripsDirty = true; scheduleRender(); });
+  strips.forEach(strip => watcher.observe(strip.track.parentElement));
+}
+
 // Phone rows: the finger and the page scroll move one shared offset that can never leave the row.
-// Plain translateX on purpose: translate3d would give the whole 2000px+ row its own graphics layer, too big for iPhone Safari.
 function moveStrip(strip, x) {
   strip.x = Math.max(0, Math.min(strip.distance, x));
-  put(strip.track, 'transform', 'translateX(' + (-strip.x).toFixed(1) + 'px)');
+  put(strip.track, 'transform', 'translate3d(' + (-strip.x).toFixed(1) + 'px,0,0)');
 }
 document.querySelectorAll('.gal-item img').forEach(img => img.parentElement.style.setProperty('--ratio', img.getAttribute('width') + ' / ' + img.getAttribute('height')));
 strips.forEach(strip => {
@@ -245,17 +259,34 @@ strips.forEach(strip => {
   row.addEventListener('click', event => { if (dragged) { dragged = false; event.preventDefault(); event.stopPropagation(); } }, true);
 });
 
+// Phones: the story glides after the finger instead of jumping with every scroll event.
+let shownRaw = -1;
+let shownAt = 0;
+function followScroll(raw) {
+  const now = performance.now();
+  // First paint, menu links and restored positions land at once.
+  if (!pinned || !phone.matches || shownRaw < 0 || Math.abs(raw - shownRaw) > .08) { shownRaw = raw; shownAt = 0; return raw; }
+  if (shownRaw === raw) { shownAt = 0; return raw; }
+  const time = shownAt ? Math.min(50, now - shownAt) : 16;
+  shownAt = now;
+  shownRaw += (raw - shownRaw) * (1 - Math.exp(-time / 70));
+  if (Math.abs(raw - shownRaw) * scrollRange < .5) shownRaw = raw;
+  else scheduleRender();
+  return shownRaw;
+}
+
 let heroTurn = '';
+const heroMoving = scenes[0].querySelectorAll('.hero-role, .poster-title, .art img, .hero-paper');
 function renderStory() {
   scheduled = false;
   if (pinned && stripsDirty) measureStrips();
   const length = pinned ? scrollRange : Math.max(1, story.offsetHeight - innerHeight);
-  const raw = clamp(-story.getBoundingClientRect().top / length);
+  const raw = followScroll(clamp(-story.getBoundingClientRect().top / length));
   const progress = pinned ? warp(raw) : raw;
   if (deferredImages.length) wakeImages(pinned ? progress : 1);
   updateScrollColors(progress);
   const turn = String(pinned ? +ease(range(progress, .025, .12)).toFixed(4) : 0);
-  if (turn !== heroTurn) { heroTurn = turn; scenes[0].style.setProperty('--hero-turn', turn); }
+  if (turn !== heroTurn) { heroTurn = turn; heroMoving.forEach(element => element.style.setProperty('--hero-turn', turn)); }
   if (!pinned) return;
   if (!spritesAsked && progress >= .2) loadSprites();
   lastProgress = progress;
@@ -405,6 +436,7 @@ function resizeStory(event) {
     return;
   }
 
+  shownRaw = -1;
   strips.forEach(strip => { strip.travel = strip.x = undefined; strip.track.parentElement.scrollLeft = 0; });
   const wasPinned = pinned;
   const savedProgress = lastProgress;

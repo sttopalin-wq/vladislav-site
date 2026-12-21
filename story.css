@@ -652,9 +652,8 @@ dialog .direct-telegram { margin: 22px 0 0 14px; }
   .link-button { min-height: 32px; }
   .strip { overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; }
   .is-pinned .scene .strip { touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-  /* Only the visible window of a row is ever painted: no row-wide layer, blend or per-photo filter for the phone to drop. */
-  .is-pinned .scene .strip { overflow: hidden; overflow: clip; will-change: auto; }
-  .is-pinned .strip-track { will-change: auto; }
+  /* No blend or per-photo filter on phones: the row slides as one ready picture. */
+  .is-pinned .scene .strip { overflow: hidden; overflow: clip; }
   .strip::after { content: none; }
   .strip .gal-item img, .strip .vid-tile img { filter: none; transition: none; }
   .strip .gal-item:hover img, .strip .vid-tile:hover img { transform: none; }
