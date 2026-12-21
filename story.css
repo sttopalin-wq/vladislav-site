@@ -461,14 +461,6 @@ dialog .direct-telegram { margin: 22px 0 0 14px; }
 .duo-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 5vw; margin-top: 40px; }
 .is-pinned .duo-panel { position: absolute; left: 7vw; right: 7vw; top: 33%; bottom: 100px; margin: 0; z-index: 12; opacity: 0; visibility: hidden; }
 .side h3 { font: 400 clamp(24px, 2.4vw, 36px)/1.2 var(--serif); color: var(--accent); margin: 0 0 12px; text-align: center; }
-.car-gift { display: block; width: 100%; padding: 0 0 10px; border: 0; background: none; color: var(--accent-soft); cursor: pointer; font: inherit; }
-.car-sprite { position: relative; display: block; width: min(100%, 300px); margin: 0 auto; aspect-ratio: 2; background: url("img/gift-car-sheet.webp") 0 0 / 200% 300% no-repeat; filter: drop-shadow(0 10px 6px #0003); transition: scale .4s ease; }
-.car-gift:hover .car-sprite { scale: 1.04; }
-.car-sprite .bow { position: absolute; left: 33%; top: -14%; width: 30%; filter: drop-shadow(1px 3px 2px #19091466); transition: translate .6s cubic-bezier(.3,.6,.3,1), rotate .6s, opacity .6s; }
-.car-gift:hover .bow { rotate: 6deg; }
-.car-gift.is-open .bow { translate: 30px -60px; rotate: 40deg; opacity: 0; }
-.car-gift .gift-label { display: inline-block; margin-top: 6px; border-bottom: 1px solid currentColor; font-size: 15px; }
-.car-gift.is-open .gift-label { opacity: .6; }
 
 /* Contacts after the reviews */
 .contact-end { display: grid; grid-template-columns: 1.1fr 1fr; gap: 6vw; align-items: center; padding: 80px 8vw; background: var(--bg); }
@@ -494,7 +486,6 @@ dialog .direct-telegram { margin: 22px 0 0 14px; }
   .is-pinned .duo-panel { left: 3vw; right: 3vw; top: 27%; bottom: 84px; gap: 3vw; }
   .duo-panel { gap: 10px; }
   .side h3 { font-size: 22px; margin-bottom: 8px; }
-  .car-gift .gift-label { font-size: 12.5px; }
   .contact-end { grid-template-columns: 1fr; padding: 50px 20px; }
   .contact-end .art { height: 50svh; }
   .hero .hero-video { width: 44vw; max-width: 200px; left: 7vw; top: 64%; }
@@ -502,7 +493,6 @@ dialog .direct-telegram { margin: 22px 0 0 14px; }
 
 @media (min-width: 761px) and (max-height: 760px) { .hero .hero-video { top: 62%; width: clamp(200px, 19vw, 280px); } .hero .copy, .is-pinned .hero .copy { top: 44%; } }
 
-.side-him .car-gift { margin-top: 22px; }
 .is-pinned .duo-panel { top: 30%; }
 @media (min-width: 761px) { .is-pinned .live .copy { width: 40vw; } .is-pinned .scene.live .strip { top: 47%; height: 41%; } }
 @media (min-width: 761px) and (max-height: 820px) { .is-pinned .duo-panel { top: 28%; } .is-pinned { --duo-y: -45vh; --duo-s: .55; } }
@@ -511,8 +501,6 @@ dialog .direct-telegram { margin: 22px 0 0 14px; }
   .is-pinned { --duo-y: -37vh; --duo-s: .5; }
   .is-pinned .duo-panel { top: 28%; bottom: 74px; }
   .is-pinned .side h3 { font-size: 19px; margin-bottom: 5px; }
-  .is-pinned .side-him .car-gift { margin-top: 4px; padding-bottom: 6px; }
-  .is-pinned .car-gift .gift-label { font-size: 11.5px; }
 }
 
 @media (max-width: 760px) {
@@ -532,7 +520,6 @@ dialog .direct-telegram { margin: 22px 0 0 14px; }
   .cta-long { display: none; }
   .cta-short { display: inline; }
   #reviews, #contacts { scroll-margin-top: 48px; }
-  .is-pinned .side-him .car-gift { margin-top: 20px; }
 }
 @media (max-width: 430px) {
   .desktop-nav a[href="#top"] { display: none; }
@@ -594,4 +581,25 @@ dialog .direct-telegram { margin: 22px 0 0 14px; }
   .is-pinned .chain li { margin-bottom: 11px; padding: 3px 6px 3px 24px; font-size: 10px; }
   .is-pinned .chain li::before { width: 15px; height: 15px; left: 4px; font-size: 8px; }
   .is-pinned .chain li:not(:last-child)::after { height: 10px; width: 26px; }
+}
+
+/* Gift for him: the box opens and the car drives in (sized for the duo column) */
+.side-him .gift { margin-top: 10px; }
+.side-him .gift-stage { height: 190px; }
+.side-him .gift-label { display: inline-block; margin-top: 4px; border-bottom: 1px solid currentColor; font-size: 15px; }
+.side-him .gift.is-open .gift-label { font-size: 13px; }
+.side-him .chain-him { margin-top: 16px; }
+@media (min-width: 761px) and (max-height: 820px) {
+  .is-pinned .side-him .gift-stage { height: 150px; }
+  .is-pinned .side-him .gift-box, .is-pinned .side-him .gift-glow { width: min(200px, 50%); }
+  .is-pinned .side-him .gift-car { width: min(300px, 70%); }
+}
+@media (max-width: 760px) {
+  .side-him .gift { margin-top: 4px; }
+  .side-him .gift-stage { height: 100px; }
+  .side-him .gift-box, .side-him .gift-glow { width: 66%; }
+  .side-him .gift-car { width: 78%; bottom: 2px; }
+  .side-him .gift-label, .is-pinned .side-him .gift-label { font-size: 11.5px; margin-top: 2px; }
+  .side-him .gift.is-open .gift-label { font-size: 10.5px; }
+  .side-him .chain-him { margin-top: 8px; }
 }

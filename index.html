@@ -14,10 +14,10 @@
 <link rel="stylesheet" href="fonts.css?v=26">
 <link rel="preload" href="img/tarot-card.jpg" as="image" fetchpriority="high">
 <link rel="preload" href="img/hero-portrait-cutout-v1.webp" as="image">
-<link rel="stylesheet" href="story.css?v=73">
+<link rel="stylesheet" href="story.css?v=75">
 <link rel="stylesheet" href="hero.css?v=41">
 <script src="site-config.js?v=11" defer></script>
-<script src="story.js?v=73" defer></script>
+<script src="story.js?v=74" defer></script>
 </head>
 <body>
 <div class="tarot-intro" id="tarot-intro" aria-label="Интерактивная карта Таро">
@@ -140,17 +140,12 @@
       <h2 class="visually-hidden" id="duo-title">Для вас двоих</h2>
       <div class="side side-her"><h3>Для неё</h3><ol class="chain"><li style="--i:0">Давайте сделаем так, чтобы круто было вам!</li><li style="--i:1">Спокойствие на каждом этапе подготовки</li><li style="--i:2">Знаю, как сделать так, чтобы родители не переживали</li><li style="--i:3">Слушайте только себя!</li><li style="--i:4">Расскажу разные идеи для разных традиций</li><li style="--i:5">Лёгкость и ненавязчивость</li><li style="--i:6">Буду стараться так, чтобы потом ещё и крёстным меня позвали</li></ol></div>
       <div class="side side-him"><h3>Для него</h3>
-        <button class="car-gift" type="button" id="gift-button" aria-expanded="false" aria-controls="gift-text">
-          <span class="car-sprite" aria-hidden="true"><svg class="bow" viewBox="0 0 134 76" fill="none">
-            <defs>
-              <linearGradient id="silk" x2=".28" y2="1"><stop stop-color="#8f0019"/><stop offset=".25" stop-color="#f53542"/><stop offset=".47" stop-color="#bc021f"/><stop offset=".85" stop-color="#7b0019"/><stop offset="1" stop-color="#e51934"/></linearGradient>
-              <linearGradient id="knot" x2="1" y2="0"><stop stop-color="#89001b"/><stop offset=".45" stop-color="#fa3349"/><stop offset="1" stop-color="#970015"/></linearGradient>
-            </defs>
-            <g fill="url(#silk)"><path d="M65 36Q35 30 9 63L31 59 32 74Q46 51 71 42ZM69 34Q103 34 128 62L107 59 104 73Q83 48 60 41Z"/>
-            <path d="M66 31C24 -9 10 -3 5 17S4 58 64 41ZM68 31C109 -9 123 -3 129 17S130 58 70 41Z"/></g>
-            <path fill="#760018" d="M63 37Q8 11 11 32Q12 43 63 37M71 37Q126 11 123 32Q122 43 71 37"/>
-            <rect x="57" y="24" width="20" height="24" rx="6" fill="url(#knot)"/>
-          </svg></span>
+        <button class="gift" type="button" id="gift-button" aria-expanded="false" aria-controls="gift-text">
+          <span class="gift-stage" aria-hidden="true">
+            <span class="gift-glow"></span>
+            <span class="gift-car"><span class="gift-car-shadow"></span></span>
+            <span class="gift-box"></span>
+          </span>
           <span class="gift-label">Нажми на меня — я подарок</span>
         </button>
         <ol class="chain chain-him" id="gift-text" hidden><li style="--i:0">Просто доверься ей</li><li style="--i:1">И наслаждайся процессом подготовки</li><li style="--i:2">Чтобы было легко, дарю тебе настойку</li><li style="--i:3">Все ингредиенты собраны своими руками на своём участке</li></ol>

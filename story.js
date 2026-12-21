@@ -676,25 +676,46 @@ document.querySelector('#edit-message').addEventListener('click', () => {
 
 const giftButton = document.getElementById('gift-button');
 if (giftButton) {
+  const giftBox = giftButton.querySelector('.gift-box');
+  const giftCar = giftButton.querySelector('.gift-car');
   const giftText = document.getElementById('gift-text');
-  const car = giftButton.querySelector('.car-sprite');
-  let dust = 0;
+  const frame = (element, index) => { element.style.backgroundPosition = (index % 2) * 100 + '% ' + Math.floor(index / 2) * 50 + '%'; };
+  let giftTimers = [];
+  let giftAnimation = null;
+  const later = (fn, ms) => giftTimers.push(setTimeout(fn, ms));
+  const showSteps = () => { giftText.hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => giftText.classList.add('is-in'))); };
+  const settle = () => { frame(giftBox, 5); frame(giftCar, 0); giftCar.style.opacity = 1; giftCar.style.transform = 'none'; showSteps(); };
+  const resetGift = () => {
+    giftTimers.forEach(clearTimeout); giftTimers = [];
+    if (giftAnimation) giftAnimation.cancel();
+    giftButton.classList.remove('is-open', 'is-busy');
+    giftButton.setAttribute('aria-expanded', 'false');
+    frame(giftBox, 0); giftCar.style.opacity = 0; giftCar.style.transform = '';
+    giftText.classList.remove('is-in'); giftText.hidden = true;
+  };
   giftButton.addEventListener('click', () => {
-    const open = giftText.hidden;
-    giftButton.setAttribute('aria-expanded', String(open));
-    giftButton.classList.toggle('is-open', open);
-    clearInterval(dust);
-    car.style.backgroundPosition = '0 0';
-    if (!open) { giftText.classList.remove('is-in'); giftText.hidden = true; return; }
-    giftText.hidden = false;
-    requestAnimationFrame(() => requestAnimationFrame(() => giftText.classList.add('is-in')));
-    if (reducedMotion.matches) return;
-    let step = 0;
-    dust = setInterval(() => {
-      const frame = 3 + (step++ % 3);
-      car.style.backgroundPosition = (frame % 2) * 100 + '% ' + Math.floor(frame / 2) * 50 + '%';
-      if (step > 9) { clearInterval(dust); car.style.backgroundPosition = '0 0'; }
-    }, 90);
+    if (giftButton.classList.contains('is-busy')) return;
+    if (giftButton.classList.contains('is-open')) { resetGift(); return; }
+    giftButton.classList.add('is-open');
+    giftButton.setAttribute('aria-expanded', 'true');
+    if (reducedMotion.matches) { settle(); return; }
+    giftButton.classList.add('is-busy');
+    // Box: shake, lid lifts, burst of light, open.
+    [[0, 1], [140, 2], [280, 1], [420, 2], [560, 1], [700, 3], [900, 4], [1350, 5]].forEach(([ms, index]) => later(() => frame(giftBox, index), ms));
+    // Car: enters from beyond the left edge of the screen, dust frames while moving, brakes clean.
+    later(() => {
+      const startX = -(giftCar.getBoundingClientRect().right + 40);
+      frame(giftCar, 3);
+      giftCar.style.opacity = 1;
+      giftAnimation = giftCar.animate([{ transform: 'translateX(' + startX + 'px)' }, { transform: 'translateX(0)' }], { duration: 2400, easing: 'cubic-bezier(.16,.7,.2,1)', fill: 'forwards' });
+      let step = 0;
+      const dust = setInterval(() => { frame(giftCar, 3 + (step++ % 3)); }, 90);
+      giftTimers.push(dust);
+      later(() => { clearInterval(dust); frame(giftCar, 2); }, 2000);
+      later(() => frame(giftCar, 0), 2250);
+    }, 1000);
+    later(showSteps, 3000);
+    later(() => giftButton.classList.remove('is-busy'), 3500);
   });
 }
 const photoDialog = document.getElementById('photo-dialog');
