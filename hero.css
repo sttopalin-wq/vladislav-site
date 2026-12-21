@@ -105,3 +105,7 @@
   .hero-video-label > span { font-size: 12px; }
   .hero-paper { bottom: -129%; }
 }
+
+@media (max-width: 760px) and (max-height: 760px) {
+  .hero .hero-video { top: 58%; width: 40vw; }
+}
