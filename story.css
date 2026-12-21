@@ -100,7 +100,7 @@ em { color: var(--accent-soft); font-weight: 400; font-style: normal; }
 .contact-alternatives .text-link { font-size: 14px; color: var(--muted); }
 
 /* Six chapters share one stage. Scrolling remains native. */
-.is-pinned { height: 1000vh; --carriage-stop-x: 30vw; }
+.is-pinned { height: 1612vh; --carriage-stop-x: 30vw; --duo-y: -43vh; --duo-s: .5; }
 .is-pinned .stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
 .is-pinned .stage::before { position: absolute; }
 .is-pinned .scene { position: absolute; inset: 0; min-height: 0; padding: 0; display: block; visibility: hidden; pointer-events: none; }
@@ -202,7 +202,7 @@ dialog .direct-telegram { margin: 22px 0 0 14px; }
   .text-link { font-size: 14px; }
   .principles { margin-top: 18px; }
   .principles li { padding: 6px 0; font-size: 14px; }
-  .is-pinned { height: 1400vh; --carriage-stop-x: 6vw; }
+  .is-pinned { height: 2152vh; --carriage-stop-x: 6vw; --duo-y: -33vh; --duo-s: .42; }
   .is-pinned .copy, .is-pinned .hero .copy, .is-pinned .about .copy, .is-pinned .live .copy, .is-pinned .formats .copy, .is-pinned .weddings .copy, .is-pinned .contacts .copy { left: 8vw; top: 14%; width: 84vw; }
   .is-pinned .scene h2 { font-size: 32px; line-height: 1.18; margin-bottom: 16px; }
   .is-pinned .copy h2 br { display: none; }
@@ -431,4 +431,116 @@ dialog .direct-telegram { margin: 22px 0 0 14px; }
   .is-pinned .hero h1 { font-size: clamp(30px, 8.4vw, 38px); margin-bottom: 10px; }
   .is-pinned .hero .actions { margin-top: 12px; }
   .is-pinned .contacts .actions { margin-top: 12px; }
+}
+
+/* ===== Merged client edits ===== */
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.about-sub { font: 400 clamp(26px, 2.4vw, 36px)/1.2 var(--serif); margin: 22px 0 10px; letter-spacing: -.03em; }
+.about .copy > p:not(.eyebrow) { max-width: 46ch; margin-bottom: 10px; }
+.is-pinned .about .copy { width: 40vw; top: 17%; }
+
+/* Strips: photos and videos ride sideways */
+.strip { height: auto; overflow-x: auto; box-shadow: none; border-radius: 0; background: none; }
+.strip-track { display: flex; gap: 14px; width: max-content; height: 300px; }
+.strip .gal-item, .strip .vid-tile { flex: none; height: 100%; margin: 0; padding: 0; border: 0; background: none; cursor: pointer; position: relative; overflow: hidden; border-radius: 3px; }
+.strip .gal-item { width: auto; }
+.strip .gal-item img { height: 100%; width: auto; max-width: none; aspect-ratio: auto; object-fit: cover; }
+.strip .vid-tile { aspect-ratio: 9 / 16; }
+.strip .vid-tile.vid-wide { aspect-ratio: 16 / 9; }
+.strip .vid-tile img { width: 100%; height: 100%; object-fit: cover; }
+.strip .vid-tile::after { content: '\25B6'; position: absolute; left: 50%; top: 50%; translate: -50% -50%; color: #fff; font-size: 28px; text-shadow: 0 1px 8px rgba(0,0,0,.55); pointer-events: none; }
+.strip-hint { font-size: 14px; }
+.story:not(.is-pinned) .photos, .story:not(.is-pinned) .live { display: block; }
+.story:not(.is-pinned) .strip { margin-top: 24px; }
+.is-pinned .scene .strip { left: 0; width: 100%; transform: none; translate: none; scale: none; overflow: visible; top: 42%; height: 46%; }
+.is-pinned .strip-track { height: 100%; padding: 0 8vw; will-change: transform; }
+.is-pinned .photos .copy, .is-pinned .live .copy { top: 15%; width: 46vw; }
+.is-pinned .photos .copy h2, .is-pinned .live .copy h2 { margin-bottom: 12px; }
+
+/* Under the carriage: for her and for him, side by side */
+.duo-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 5vw; margin-top: 40px; }
+.is-pinned .duo-panel { position: absolute; left: 7vw; right: 7vw; top: 33%; bottom: 100px; margin: 0; z-index: 12; opacity: 0; visibility: hidden; }
+.side h3 { font: 400 clamp(24px, 2.4vw, 36px)/1.2 var(--serif); color: var(--accent); margin: 0 0 12px; text-align: center; }
+.chain { list-style: none; padding: 0; margin: 0; }
+.chain li { position: relative; width: 78%; margin-bottom: 20px; padding: 7px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); font-size: 14px; line-height: 1.3; }
+.chain li:nth-child(even) { margin-left: 22%; }
+.chain li:not(:last-child)::after { content: '\2198\FE0E'; position: absolute; left: 62%; top: 100%; line-height: 20px; font-size: 16px; color: var(--accent); }
+.chain li:nth-child(even):not(:last-child)::after { content: '\2199\FE0E'; left: 30%; }
+.side-her .chain li { opacity: 0; translate: 0 14px; transition: opacity .45s ease, translate .45s ease; }
+.side-her .chain li.is-in { opacity: 1; translate: 0 0; }
+.chain-him li { opacity: 0; translate: 0 14px; transition: opacity .45s ease, translate .45s ease; transition-delay: calc(.6s + var(--i) * .3s); }
+.chain-him.is-in li { opacity: 1; translate: 0 0; }
+.car-gift { display: block; width: 100%; padding: 0 0 10px; border: 0; background: none; color: var(--accent-soft); cursor: pointer; font: inherit; }
+.car-sprite { position: relative; display: block; width: min(100%, 300px); margin: 0 auto; aspect-ratio: 2; background: url("img/gift-car-sheet.webp") 0 0 / 200% 300% no-repeat; filter: drop-shadow(0 10px 6px #0003); transition: scale .4s ease; }
+.car-gift:hover .car-sprite { scale: 1.04; }
+.car-sprite .bow { position: absolute; left: 33%; top: -14%; width: 30%; filter: drop-shadow(1px 3px 2px #19091466); transition: translate .6s cubic-bezier(.3,.6,.3,1), rotate .6s, opacity .6s; }
+.car-gift:hover .bow { rotate: 6deg; }
+.car-gift.is-open .bow { translate: 30px -60px; rotate: 40deg; opacity: 0; }
+.car-gift .gift-label { display: inline-block; margin-top: 6px; border-bottom: 1px solid currentColor; font-size: 15px; }
+.car-gift.is-open .gift-label { opacity: .6; }
+.is-pinned .side-him .chain li { font-size: 13px; }
+
+/* Contacts after the reviews */
+.contact-end { display: grid; grid-template-columns: 1.1fr 1fr; gap: 6vw; align-items: center; padding: 80px 8vw; background: var(--bg); }
+.contact-end h2 { font-size: clamp(36px, 4.2vw, 62px); margin-bottom: 18px; }
+.contact-end .copy > p:not(.eyebrow) { color: var(--muted); max-width: 40ch; }
+.contact-end .contact-alternatives { display: flex; gap: 24px; margin-top: 20px; }
+.contact-end .art { height: 62svh; border-radius: 0 0 46% 46%; }
+
+/* Bigger promo on the first screen */
+.hero .hero-video { width: clamp(220px, 21vw, 330px); left: 8vw; top: 64%; }
+.hero .hero-video .video-play { width: 52px; height: 52px; font-size: 20px; background: none; border: 0; text-shadow: 0 1px 8px #0008; }
+
+@media (max-width: 760px) {
+  .about-sub { margin: 12px 0 6px; font-size: 24px; }
+  .is-pinned .about .copy { width: 86vw; top: 12%; }
+  .is-pinned .about .copy > p:not(.eyebrow) { font-size: 14px; line-height: 1.4; margin-bottom: 6px; }
+  .is-pinned .about .art { top: 66%; height: 20%; }
+  .is-pinned .photos .copy, .is-pinned .live .copy { top: 12%; width: 86vw; }
+  .is-pinned .photos .strip { top: 40%; height: 40%; }
+  .is-pinned .live .strip { top: 47%; height: 34%; }
+  .is-pinned .strip-track { padding: 0 7vw; gap: 10px; }
+  .strip-track { height: 240px; }
+  .is-pinned .duo-panel { left: 3vw; right: 3vw; top: 27%; bottom: 84px; gap: 3vw; }
+  .duo-panel { gap: 10px; }
+  .side h3 { font-size: 22px; margin-bottom: 8px; }
+  .chain li { width: 90%; margin-bottom: 15px; padding: 5px 7px; font-size: 11.5px; border-radius: 9px; }
+  .chain li:nth-child(even) { margin-left: 10%; }
+  .chain li:not(:last-child)::after { line-height: 15px; font-size: 13px; }
+  .is-pinned .side-him .chain li { font-size: 11.5px; }
+  .car-gift .gift-label { font-size: 12.5px; }
+  .contact-end { grid-template-columns: 1fr; padding: 50px 20px; }
+  .contact-end .art { height: 50svh; }
+  .hero .hero-video { width: 44vw; max-width: 200px; left: 7vw; top: 64%; }
+}
+
+@media (min-width: 761px) and (max-height: 760px) { .hero .hero-video { top: 62%; width: clamp(200px, 19vw, 280px); } .hero .copy, .is-pinned .hero .copy { top: 44%; } }
+
+.side-him .car-gift { margin-top: 22px; }
+.is-pinned .duo-panel { top: 30%; }
+.is-pinned .chain li { margin-bottom: 14px; padding: 6px 11px; font-size: 13px; }
+.is-pinned .chain li:not(:last-child)::after { line-height: 14px; font-size: 13px; }
+@media (min-width: 761px) { .is-pinned .live .copy { width: 40vw; } .is-pinned .scene.live .strip { top: 47%; height: 41%; } }
+@media (min-width: 761px) and (max-height: 820px) { .is-pinned .duo-panel { top: 28%; } .is-pinned .chain li { margin-bottom: 11px; padding: 4px 10px; font-size: 12.5px; } .is-pinned .chain li:not(:last-child)::after { line-height: 11px; font-size: 11px; } .is-pinned { --duo-y: -45vh; --duo-s: .55; } }
+
+@media (max-width: 760px) {
+  .is-pinned { --duo-y: -37vh; --duo-s: .5; }
+  .is-pinned .duo-panel { top: 28%; bottom: 74px; }
+  .is-pinned .side h3 { font-size: 19px; margin-bottom: 5px; }
+  .is-pinned .chain li, .is-pinned .side-him .chain li { width: 94%; margin-bottom: 9px; padding: 4px 6px; font-size: 11px; line-height: 1.25; border-radius: 7px; }
+  .is-pinned .chain li:nth-child(even) { margin-left: 6%; }
+  .is-pinned .chain li:not(:last-child)::after { line-height: 9px; font-size: 9px; }
+  .is-pinned .side-him .car-gift { margin-top: 4px; padding-bottom: 6px; }
+  .is-pinned .car-gift .gift-label { font-size: 11.5px; }
+}
+@media (max-width: 760px) and (max-height: 700px) {
+  .is-pinned .chain li, .is-pinned .side-him .chain li { margin-bottom: 6px; padding: 2px 5px; font-size: 9.5px; }
+  .is-pinned .chain li:not(:last-child)::after { line-height: 6px; font-size: 7px; }
+}
+
+@media (max-width: 760px) {
+  .header { justify-content: flex-start; }
+  .desktop-nav { min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  .desktop-nav::-webkit-scrollbar { display: none; }
+  .desktop-nav a { padding-left: 3px; padding-right: 3px; }
 }

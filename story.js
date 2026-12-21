@@ -1,3 +1,4 @@
+var SLOW_FROM = .255, SLOW_TO = .335, SLOW_EXTRA = .08;
 const story = document.querySelector('.story');
 const stage = story.querySelector('.stage');
 const scenes = [...story.querySelectorAll('.scene')];
@@ -7,9 +8,9 @@ const carriageCaption = story.querySelector('.carriage-caption');
 const captionText = carriageCaption.querySelector('p');
 const chapterPaper = story.querySelector('.chapter-paper');
 // Longer windows make every paper turn readable on a deliberate scroll.
-const paperTransitions = [[.235, .39], [.805, .895], [.88, .95]];
+const paperTransitions = [[.325, .43], [.895, .965]];
 const paperChapter = chapterPaper.querySelector('.paper-chapter');
-const paperTitles = ['Живое общение', 'Люди и чувства', 'Теперь — ваша история'];
+const paperTitles = ['Владислав в деле', 'Люди и чувства'];
 const carriageMessage = 'Ваша история заслуживает красивого начала.';
 let typedCharacters = -1;
 const waveSprite = carriage.querySelector('[data-sprite="wave"]');
@@ -46,6 +47,11 @@ const formatPanels = [...document.querySelectorAll('.format-panel')];
 const environments = [...document.querySelectorAll('[data-environment]')];
 const formatPhotos = [...document.querySelectorAll('[data-format-photo]')];
 const config = window.SITE_CONFIG || {};
+const duoPanel = story.querySelector('.duo-panel');
+const herSteps = [...story.querySelectorAll('.side-her .chain li')];
+const strips = [['gallery', .255, .335], ['live', .405, .52]].map(([id, from, to]) => ({track: document.querySelector('#' + id + ' .strip-track'), from, to}));
+// Stops for one wheel flick on desktop: every chapter plus the long ones in the middle.
+const stops = [0, .145, .26, .2975, .335, .41, .52, .625, .73, .815, .845, .875, .965];
 let pinned = false;
 let scrollRange = 1;
 let activeIndex = -1;
@@ -57,12 +63,11 @@ let formatLocked = false;
 // Colors follow the same scroll timeline as the six scenes.
 const colorStops = [
   {at: 0, bg: '#231c26', surface: '#302633', ink: '#f5eee7', muted: '#d1c2c8', accent: '#d6a18b', accentSoft: '#f1cbb7'},
-  {at: .16, bg: '#29232b', surface: '#382f37', ink: '#f5eee7', muted: '#d1c2c8', accent: '#d6a18b', accentSoft: '#f1cbb7'},
-  {at: .32, bg: '#30272b', surface: '#413237', ink: '#f5eee7', muted: '#d1c2c8', accent: '#d6a18b', accentSoft: '#f1cbb7'},
-  {at: .62, bg: '#203b34', surface: '#304c42', ink: '#f5eee7', muted: '#d1cec3', accent: '#d6a18b', accentSoft: '#f1cbb7'},
-  {at: .80, bg: '#283e35', surface: '#394f44', ink: '#f5eee7', muted: '#d1cec3', accent: '#d6a18b', accentSoft: '#f1cbb7'},
-  {at: .88, bg: '#283e35', surface: '#394f44', ink: '#f5eee7', muted: '#d1cec3', accent: '#d6a18b', accentSoft: '#f1cbb7'},
-  {at: .93, bg: '#f2eade', surface: '#fff8ef', ink: '#30292b', muted: '#655653', accent: '#89553f', accentSoft: '#764532'}
+  {at: .12, bg: '#29232b', surface: '#382f37', ink: '#f5eee7', muted: '#d1c2c8', accent: '#d6a18b', accentSoft: '#f1cbb7'},
+  {at: .24, bg: '#2b2329', surface: '#3b2f36', ink: '#f5eee7', muted: '#d1c2c8', accent: '#d6a18b', accentSoft: '#f1cbb7'},
+  {at: .38, bg: '#30272b', surface: '#413237', ink: '#f5eee7', muted: '#d1c2c8', accent: '#d6a18b', accentSoft: '#f1cbb7'},
+  {at: .78, bg: '#203b34', surface: '#304c42', ink: '#f5eee7', muted: '#d1cec3', accent: '#d6a18b', accentSoft: '#f1cbb7'},
+  {at: .93, bg: '#283e35', surface: '#394f44', ink: '#f5eee7', muted: '#d1cec3', accent: '#d6a18b', accentSoft: '#f1cbb7'}
 ];
 const colorProperties = {
   bg: '--bg',
@@ -101,7 +106,7 @@ function updateScrollColors(progress) {
     const value = channel / 255;
     return value <= .04045 ? value / 12.92 : Math.pow((value + .055) / 1.055, 2.4);
   }).reduce((sum, channel, index) => sum + channel * [.2126, .7152, .0722][index], 0);
-  if (index === 5) {
+  if (index === 5 && colorStops[6]) {
     const textPalette = luminance > .179 ? colorStops[6] : colorStops[5];
     for (const key of ['ink', 'muted', 'accent', 'accentSoft']) colors[key] = blendColor(textPalette[key], textPalette[key], 0);
   }
@@ -173,12 +178,25 @@ formatTabs.forEach((tab, index) => {
 });
 selectFormat(0);
 
+// The photo strip gets twice the scroll distance: raw scroll is stretched there and squeezed back for the timeline.
+function warp(raw) {
+  const u = raw * (1 + SLOW_EXTRA);
+  if (u < SLOW_FROM) return u;
+  if (u < SLOW_FROM + 2 * SLOW_EXTRA) return SLOW_FROM + (u - SLOW_FROM) / 2;
+  return Math.min(1, u - SLOW_EXTRA);
+}
+function unwarp(p) {
+  const u = p < SLOW_FROM ? p : p < SLOW_TO ? SLOW_FROM + 2 * (p - SLOW_FROM) : p + SLOW_EXTRA;
+  return u / (1 + SLOW_EXTRA);
+}
+
 function renderStory() {
   scheduled = false;
   const length = pinned ? scrollRange : Math.max(1, story.offsetHeight - innerHeight);
-  const progress = clamp(-story.getBoundingClientRect().top / length);
+  const raw = clamp(-story.getBoundingClientRect().top / length);
+  const progress = pinned ? warp(raw) : raw;
   updateScrollColors(progress);
-  story.style.setProperty('--hero-turn', pinned ? ease(range(progress, .025, .16)) : 0);
+  story.style.setProperty('--hero-turn', pinned ? ease(range(progress, .025, .12)) : 0);
   if (!pinned) return;
   lastProgress = progress;
   // Each sheet covers the outgoing photograph, then reveals the next chapter.
@@ -197,7 +215,7 @@ function renderStory() {
 
   scenes.forEach((scene, index) => {
     const start = starts[index];
-    const end = scene.id === 'live' ? .64 : (starts[index + 1] ?? 1.1);
+    const end = scene.id === 'live' ? .79 : (starts[index + 1] ?? 1.1);
     const arriving = index === 0 ? 1 : ease(range(progress, start - .022, start + .022));
     const leaving = ease(range(progress, end - .022, end + .022));
     const opacity = arriving * (1 - leaving);
@@ -210,9 +228,9 @@ function renderStory() {
     scene.inert = opacity < .5;
 
     const formats = scene.id === 'formats';
-    const textStart = formats ? .655 : start;
+    const textStart = formats ? .80 : start;
     const textIn = index === 0 ? 1 : ease(range(progress, textStart + .003, textStart + .023));
-    const copyEnd = scene.id === 'live' ? .425 : end;
+    const copyEnd = scene.id === 'live' ? .54 : end;
     const textOut = ease(range(progress, copyEnd - .023, copyEnd - .003));
     const copy = scene.querySelector('.copy');
     const textOpacity = textIn * (1 - textOut);
@@ -221,36 +239,48 @@ function renderStory() {
     copy.style.translate = '0 ' + ((1 - textIn) * 14 - textOut * 14) + 'px';
 
     const art = scene.querySelector('.art');
-    const artIn = formats ? ease(range(progress, .64, .68)) : (scene.id === 'contacts' ? ease(range(progress, .95, .975)) : arriving);
+    const artIn = formats ? ease(range(progress, .78, .82)) : arriving;
     art.style.setProperty('--drift-x', ((1 - artIn) * 5 - leaving * 5) + 'vw');
     art.style.setProperty('--drift-y', (1 - artIn) * 15 + 'px');
     art.style.setProperty('--art-scale', 1 + leaving * .025);
-    art.style.opacity = scene.id === 'live' ? artIn * (1 - ease(range(progress, .395, .435))) : artIn;
-    if (['live', 'formats', 'weddings', 'contacts'].includes(scene.id)) {
+    art.style.opacity = scene.id === 'live' ? artIn * (1 - ease(range(progress, .52, .555))) : artIn;
+    art.inert = Number(art.style.opacity) < .5;
+    if (['formats', 'weddings'].includes(scene.id)) {
       art.style.clipPath = 'inset(0 ' + ((1 - artIn) * 100).toFixed(2) + '% 0 0)';
     }
     if (progress >= start) current = index;
   });
 
-  // Arrival, a fixed stop for the message, a greeting, then departure.
-  const rideIn = ease(range(progress, .405, .45));
-  const rideOut = ease(range(progress, .59, .645));
-  const doveIn = ease(range(progress, .398, .445));
-  const doveOut = ease(range(progress, .585, .64));
-  const ridePhase = range(progress, .405, .645);
-  const characters = Math.floor(range(progress, .455, .535) * carriageMessage.length);
+  // Photo and video strips travel sideways while their chapter is pinned.
+  strips.forEach(({track, from, to}) => {
+    const distance = Math.max(0, track.scrollWidth - track.parentElement.clientWidth);
+    track.style.transform = 'translateX(' + (-distance * ease(range(progress, from, to))).toFixed(1) + 'px)';
+  });
+
+  // Arrival, a fixed stop for the message, then the carriage lifts and the two columns unfold under it.
+  const rideIn = ease(range(progress, .545, .59));
+  const rideOut = ease(range(progress, .765, .80));
+  const doveIn = ease(range(progress, .538, .585));
+  const doveOut = ease(range(progress, .76, .795));
+  const ridePhase = range(progress, .545, .80);
+  const characters = Math.floor(range(progress, .595, .635) * carriageMessage.length);
   if (characters !== typedCharacters) {
     typedCharacters = characters;
     captionText.textContent = carriageMessage.slice(0, characters);
   }
-  const captionOpacity = ease(range(progress, .449, .455)) * (1 - ease(range(progress, .59, .62)));
+  const captionOpacity = ease(range(progress, .589, .595)) * (1 - ease(range(progress, .64, .655)));
   setLayer(carriageCaption, captionOpacity);
-  carriage.dataset.phase = progress < .45 ? 'arrival' : progress < .54 ? 'message' : progress < .59 ? 'wave' : 'departure';
+  const duoLift = ease(range(progress, .64, .665));
+  const duoOpacity = duoLift * (1 - ease(range(progress, .752, .768)));
+  setLayer(duoPanel, duoOpacity);
+  duoPanel.inert = duoOpacity < .5;
+  herSteps.forEach((step, n) => step.classList.toggle('is-in', progress >= .668 + n * .009));
+  carriage.dataset.phase = progress < .59 ? 'arrival' : progress < .72 ? 'message' : progress < .755 ? 'wave' : 'departure';
   if (spritesReady) {
-    const greeting = range(progress, .54, .588);
+    const greeting = range(progress, .72, .755);
     const waveIndex = Math.min(waveSequence.length - 1, Math.floor(greeting * waveSequence.length));
     showSpriteFrame(waveSprite, waveSequence[waveIndex], 3);
-    showSpriteFrame(wingSprite, Math.floor(ridePhase * 48) % 4);
+    showSpriteFrame(wingSprite, Math.floor(ridePhase * 60) % 4);
   }
   const bounce = Math.sin((rideIn < 1 ? rideIn : rideOut) * Math.PI * 4);
   carriage.style.setProperty('--ride-lift', (-Math.abs(bounce) * 9) + 'px');
@@ -261,11 +291,12 @@ function renderStory() {
   const riding = rideIn > .05 && rideOut < .98;
   carriage.classList.toggle('is-riding', riding);
   setLayer(carriage, rideIn * (1 - rideOut),
-    'translateX(calc(-50% + var(--carriage-stop-x) + ' + ((1 - rideIn) * 70 - rideOut * 115) + 'vw))');
+    'translateX(calc(-50% + var(--carriage-stop-x) * ' + (1 - duoLift).toFixed(3) + ' + ' + ((1 - rideIn) * 70 - rideOut * 115) + 'vw)) translateY(calc(var(--duo-y) * ' + duoLift.toFixed(3) + ')) scale(calc(1 - var(--duo-s) * ' + duoLift.toFixed(3) + '))');
 
-  if (progress < .62 || progress > .83) formatLocked = false;
+  if (progress < .77 || progress > .93) formatLocked = false;
   if (!formatLocked) {
-    const index = Math.min(4, Math.floor(range(progress, .69, .78) * 5));
+    const count = formatTabs.length;
+    const index = Math.min(count - 1, Math.floor(range(progress, .82, .88) * count));
     selectFormat(index);
   }
   progressBar.style.transform = 'scaleX(' + progress + ')';
@@ -331,12 +362,18 @@ function resizeStory(event) {
       art.style.removeProperty('--art-scale');
       art.style.removeProperty('opacity');
       art.style.removeProperty('clip-path');
+      art.inert = false;
     });
+    duoPanel.style.removeProperty('opacity');
+    duoPanel.style.removeProperty('visibility');
+    duoPanel.inert = false;
+    herSteps.forEach(step => step.classList.add('is-in'));
+    strips.forEach(({track}) => track.style.removeProperty('transform'));
     renderStory();
     return;
   }
   if (wasPinned) {
-    scrollTo({top: scrollY + story.getBoundingClientRect().top + savedProgress * scrollRange, behavior: 'instant'});
+    scrollTo({top: scrollY + story.getBoundingClientRect().top + unwarp(savedProgress) * scrollRange, behavior: 'instant'});
   }
   renderStory();
 }
@@ -362,17 +399,19 @@ function storyOnScreen() {
   return pinned && box.top <= 2 && box.bottom >= innerHeight - 2;
 }
 function sceneNow() {
-  const progress = clamp(-story.getBoundingClientRect().top / scrollRange);
+  const progress = warp(clamp(-story.getBoundingClientRect().top / scrollRange));
   let index = 0;
   starts.forEach((start, i) => { if (progress >= start) index = i; });
   return index;
 }
 function stepScene(dir) {
   if (!storyOnScreen() || !document.body || document.querySelector('dialog[open]') || document.getElementById('tarot-intro')) return false;
-  const now = sceneNow();
-  const edge = (dir > 0 && now >= scenes.length - 1) || (dir < 0 && now <= 0);
-  if (edge) return false;
-  if (performance.now() >= stepLockUntil) goToScene(now + dir);
+  const progress = warp(clamp(-story.getBoundingClientRect().top / scrollRange));
+  let at = 0;
+  stops.forEach((stop, i) => { if (progress >= stop - .004) at = i; });
+  const target = dir > 0 ? at + 1 : (progress > stops[at] + .01 ? at : at - 1);
+  if (target < 0 || target >= stops.length) return false;
+  if (performance.now() >= stepLockUntil) animateScroll(scrollY + story.getBoundingClientRect().top + unwarp(stops[target]) * scrollRange, 1300);
   return true;
 }
 addEventListener('wheel', event => {
@@ -385,8 +424,8 @@ function goToScene(index, behavior = 'smooth') {
     scenes[index].scrollIntoView({behavior: 'auto', block: 'start'});
     return;
   }
-  const position = index === 0 ? 0 : Math.min(.995, starts[index] + (index === 3 ? .065 : .03));
-  const top = scrollY + story.getBoundingClientRect().top + position * scrollRange;
+  const position = index === 0 ? 0 : Math.min(.995, starts[index] + (scenes[index].id === 'formats' ? .035 : .025));
+  const top = scrollY + story.getBoundingClientRect().top + unwarp(position) * scrollRange;
   if (behavior === 'smooth') animateScroll(top);
   else scrollTo({top, behavior});
 }
@@ -397,7 +436,7 @@ function hashTarget(hash) {
   const legacyFormat = /^#format-([2-5])$/.exec(hash);
   if (legacyFormat) {
     selectFormat(Number(legacyFormat[1]) - 1, true);
-    return 3;
+    return scenes.findIndex(scene => scene.id === 'formats');
   }
   return scenes.findIndex(scene => '#' + scene.id === hash);
 }
@@ -512,12 +551,6 @@ document.querySelectorAll('[data-showreel]').forEach(link => {
   link.hidden = !config.showreel;
   if (config.showreel) link.href = config.showreel;
 });
-if (config.showreel) {
-  const workLink = document.querySelector('#work-link');
-  workLink.href = config.showreel;
-  workLink.target = '_blank';
-  workLink.rel = 'noopener';
-}
 
 const dialog = document.querySelector('#contact-dialog');
 const form = document.querySelector('#contact-form');
@@ -544,7 +577,7 @@ if (!endpoint && telegram) {
 }
 document.querySelectorAll('[data-open]').forEach(button => {
   button.addEventListener('click', () => {
-    selectedFormat = button.dataset.format || (activeIndex === 3 ? formatPanels[currentFormat].querySelector('h3').textContent : '');
+    selectedFormat = button.dataset.format || (scenes[activeIndex] && scenes[activeIndex].id === 'formats' ? formatPanels[currentFormat].querySelector('h3').textContent : '');
     form.hidden = false;
     result.hidden = true;
     closeMenu();
@@ -643,56 +676,44 @@ document.querySelector('#edit-message').addEventListener('click', () => {
 
 const giftButton = document.getElementById('gift-button');
 if (giftButton) {
-  const giftBox = giftButton.querySelector('.gift-box');
-  const giftCar = giftButton.querySelector('.gift-car');
   const giftText = document.getElementById('gift-text');
-  const frame = (element, index) => { element.style.backgroundPosition = (index % 2) * 100 + '% ' + Math.floor(index / 2) * 50 + '%'; };
-  let giftTimers = [];
-  let giftAnimation = null;
-  const later = (fn, ms) => giftTimers.push(setTimeout(fn, ms));
-  const settle = () => { frame(giftBox, 5); frame(giftCar, 0); giftCar.style.opacity = 1; giftCar.style.transform = 'none'; giftText.hidden = false; giftText.classList.add('is-shown'); };
-  const resetGift = () => {
-    giftTimers.forEach(clearTimeout); giftTimers = [];
-    if (giftAnimation) giftAnimation.cancel();
-    giftButton.classList.remove('is-open', 'is-busy');
-    giftButton.setAttribute('aria-expanded', 'false');
-    frame(giftBox, 0); giftCar.style.opacity = 0; giftCar.style.transform = '';
-    giftText.classList.remove('is-shown'); giftText.hidden = true;
-  };
+  const car = giftButton.querySelector('.car-sprite');
+  let dust = 0;
   giftButton.addEventListener('click', () => {
-    if (giftButton.classList.contains('is-busy')) return;
-    if (giftButton.classList.contains('is-open')) { resetGift(); return; }
-    giftButton.classList.add('is-open');
-    giftButton.setAttribute('aria-expanded', 'true');
-    if (reducedMotion.matches) { settle(); return; }
-    giftButton.classList.add('is-busy');
+    const open = giftText.hidden;
+    giftButton.setAttribute('aria-expanded', String(open));
+    giftButton.classList.toggle('is-open', open);
+    clearInterval(dust);
+    car.style.backgroundPosition = '0 0';
+    if (!open) { giftText.classList.remove('is-in'); giftText.hidden = true; return; }
     giftText.hidden = false;
-    // Box: shake, lid lifts, burst of light, open.
-    [[0, 1], [140, 2], [280, 1], [420, 2], [560, 1], [700, 3], [900, 4], [1350, 5]].forEach(([ms, index]) => later(() => frame(giftBox, index), ms));
-    // Car: enters from beyond the left edge of the screen, dust frames while moving, brakes clean.
-    later(() => {
-      const startX = -(giftCar.getBoundingClientRect().right + 40);
-      frame(giftCar, 3);
-      giftCar.style.opacity = 1;
-      giftAnimation = giftCar.animate([{ transform: 'translateX(' + startX + 'px)' }, { transform: 'translateX(0)' }], { duration: 2400, easing: 'cubic-bezier(.16,.7,.2,1)', fill: 'forwards' });
-      let step = 0;
-      const dust = setInterval(() => { frame(giftCar, 3 + (step++ % 3)); }, 90);
-      giftTimers.push(dust);
-      later(() => { clearInterval(dust); frame(giftCar, 2); }, 2000);
-      later(() => frame(giftCar, 0), 2250);
-    }, 1000);
-    later(() => { giftText.classList.add('is-shown'); }, 3300);
-    later(() => giftButton.classList.remove('is-busy'), 3500);
+    requestAnimationFrame(() => requestAnimationFrame(() => giftText.classList.add('is-in')));
+    if (reducedMotion.matches) return;
+    let step = 0;
+    dust = setInterval(() => {
+      const frame = 3 + (step++ % 3);
+      car.style.backgroundPosition = (frame % 2) * 100 + '% ' + Math.floor(frame / 2) * 50 + '%';
+      if (step > 9) { clearInterval(dust); car.style.backgroundPosition = '0 0'; }
+    }, 90);
   });
 }
 const photoDialog = document.getElementById('photo-dialog');
 if (photoDialog) {
   const photoImg = photoDialog.querySelector('img');
-  document.querySelectorAll('.gal-item').forEach(item => item.addEventListener('click', () => {
-    photoImg.src = item.dataset.full;
-    photoImg.alt = item.querySelector('img').alt;
-    photoDialog.showModal();
-  }));
+  const items = [...document.querySelectorAll('.gal-item')];
+  let shown = 0;
+  const show = index => {
+    shown = (index + items.length) % items.length;
+    photoImg.src = items[shown].dataset.full;
+    photoImg.alt = items[shown].querySelector('img').alt;
+  };
+  items.forEach((item, index) => item.addEventListener('click', () => { show(index); photoDialog.showModal(); }));
+  photoDialog.querySelector('.prev').addEventListener('click', event => { event.stopPropagation(); show(shown - 1); });
+  photoDialog.querySelector('.next').addEventListener('click', event => { event.stopPropagation(); show(shown + 1); });
+  photoDialog.addEventListener('keydown', event => {
+    if (event.key === 'ArrowLeft') show(shown - 1);
+    if (event.key === 'ArrowRight') show(shown + 1);
+  });
   photoDialog.addEventListener('click', () => photoDialog.close());
 }
 
@@ -700,7 +721,8 @@ const videoDialog = document.getElementById('video-dialog');
 if (videoDialog) {
   const frame = videoDialog.querySelector('iframe');
   const box = videoDialog.querySelector('.video-frame');
-  document.querySelectorAll('.vid-tile').forEach(tile => tile.addEventListener('click', () => {
+  document.querySelectorAll('[data-video]').forEach(tile => tile.addEventListener('click', event => {
+    event.preventDefault();
     box.classList.toggle('is-tall', tile.dataset.ratio === 'tall');
     frame.title = tile.querySelector('img').alt;
     frame.src = 'https://vk.com/video_ext.php?oid=61488431&id=' + tile.dataset.video + '&hd=2&autoplay=1' + (tile.dataset.extra || '');
@@ -735,7 +757,7 @@ function fitSceneArt() {
     const art = scene.querySelector('.art');
     if (!copy || !art) return;
     art.style.top = ''; art.style.height = '';
-    if (scene.classList.contains('hero')) return;
+    if (scene.classList.contains('hero') || scene.querySelector('.strip')) return;
     if (!mobile) return;
     const cs = getComputedStyle(art);
     const wantTop = parseFloat(cs.top);
@@ -755,3 +777,10 @@ addEventListener('resize', fitSceneArt);
 addEventListener('load', fitSceneArt);
 addEventListener('orientationchange', () => setTimeout(fitSceneArt, 300));
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitSceneArt);
+
+// Outside the pinned story (short screens, reduced motion) both chains simply appear.
+if ('IntersectionObserver' in window) {
+  new IntersectionObserver(entries => entries.forEach(entry => {
+    if (entry.isIntersecting && !pinned) herSteps.forEach(step => step.classList.add('is-in'));
+  })).observe(duoPanel);
+}
