@@ -171,7 +171,7 @@ function wakeImages(progress) {
   for (let i = 0; i < deferredImages.length; i++) {
     const {img, at} = deferredImages[i];
     if (progress < at - .14 || (phone.matches && img.closest('.gal-item:not(.is-best)'))) continue;
-    if (phone.matches) img.loading = 'eager';
+    if (phone.matches) { img.loading = 'eager'; img.decoding = 'sync'; }
     img.src = phone.matches && img.dataset.srcM || img.dataset.src;
     deferredImages.splice(i--, 1);
   }
@@ -191,10 +191,10 @@ function measureStrips() {
 }
 
 // Phone rows: the finger and the page scroll move one shared offset that can never leave the row.
-// (A native sideways scroller moved from both sides at once went blank in Safari on iPhone.)
+// Plain translateX on purpose: translate3d would give the whole 2000px+ row its own graphics layer, too big for iPhone Safari.
 function moveStrip(strip, x) {
   strip.x = Math.max(0, Math.min(strip.distance, x));
-  put(strip.track, 'transform', 'translate3d(' + (-strip.x).toFixed(1) + 'px,0,0)');
+  put(strip.track, 'transform', 'translateX(' + (-strip.x).toFixed(1) + 'px)');
 }
 document.querySelectorAll('.gal-item img').forEach(img => img.parentElement.style.setProperty('--ratio', img.getAttribute('width') + ' / ' + img.getAttribute('height')));
 strips.forEach(strip => {
