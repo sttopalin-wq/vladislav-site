@@ -79,13 +79,6 @@ em { color: var(--accent-soft); font-weight: 400; font-style: normal; }
 .format-environment { position: absolute; inset: 0 0 0 40%; z-index: -1; overflow: hidden; opacity: .23; mask-image: linear-gradient(90deg, transparent, #000 25%, #000 80%, transparent); }
 .environment { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; scale: 1.025; filter: saturate(.6); transition: opacity .55s, scale 1s; }
 .environment.is-active { opacity: 1; scale: 1; }
-.format-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0; }
-.format-tabs button { padding: 8px 14px; min-height: 42px; background: var(--control-bg); color: var(--muted); border: 1px solid var(--line); border-radius: 24px; font-size: 14px; }
-.format-tabs button[aria-selected=true] { border-color: var(--accent); background: var(--accent); color: var(--bg); }
-.format-panel h3 { font: 600 22px/1.2 var(--sans); margin: 0 0 12px; }
-.format-panel p { color: var(--muted); max-width: 38ch; margin-bottom: 22px; }
-.format-panel { padding-bottom: 24px; }
-.format-panel[hidden] { display: none; }
 .formats .art { border-radius: 45% 45% 3px 3px; }
 .formats .art img { object-position: center; transform: scale(1.45); transform-origin: 50% 65%; }
 .couple-photo { display: none; }
@@ -100,7 +93,7 @@ em { color: var(--accent-soft); font-weight: 400; font-style: normal; }
 .contact-alternatives .text-link { font-size: 14px; color: var(--muted); }
 
 /* Six chapters share one stage. Scrolling remains native. */
-.is-pinned { height: 1612vh; --carriage-stop-x: 30vw; --duo-y: -43vh; --duo-s: .5; }
+.is-pinned { height: 1444vh; --carriage-stop-x: 30vw; --duo-y: -43vh; --duo-s: .5; }
 .is-pinned .stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
 .is-pinned .stage::before { position: absolute; }
 .is-pinned .scene { position: absolute; inset: 0; min-height: 0; padding: 0; display: block; visibility: hidden; pointer-events: none; }
@@ -117,9 +110,6 @@ em { color: var(--accent-soft); font-weight: 400; font-style: normal; }
 .is-pinned .formats h2 { font-size: clamp(40px, 3.8vw, 60px); margin-bottom: 0; }
 .is-pinned .formats .art { left: 78%; top: 22%; width: 23vw; height: 60%; }
 .is-pinned .format-environment { top: 10%; bottom: 10%; }
-.is-pinned .weddings .copy { width: 30vw; top: 24%; }
-.is-pinned .weddings h2 { font-size: clamp(32px, 3.4vw, 54px); }
-.is-pinned .weddings .art { width: 44vw; height: 48%; left: 63%; top: 19%; }
 .is-pinned .couple-photo { display: block; position: absolute; left: 76%; top: 48%; width: 17vw; height: 35%; object-fit: cover; border: 5px solid var(--bg); box-shadow: 0 10px 30px #0005; z-index: 2; }
 .is-pinned .contacts .copy { width: 38vw; top: 28%; }
 .is-pinned .contacts .art { left: 68%; width: 32vw; }
@@ -202,8 +192,8 @@ dialog .direct-telegram { margin: 22px 0 0 14px; }
   .text-link { font-size: 14px; }
   .principles { margin-top: 18px; }
   .principles li { padding: 6px 0; font-size: 14px; }
-  .is-pinned { height: 2152vh; --carriage-stop-x: 6vw; --duo-y: -33vh; --duo-s: .42; }
-  .is-pinned .copy, .is-pinned .hero .copy, .is-pinned .about .copy, .is-pinned .live .copy, .is-pinned .formats .copy, .is-pinned .weddings .copy, .is-pinned .contacts .copy { left: 8vw; top: 14%; width: 84vw; }
+  .is-pinned { height: 1924vh; --carriage-stop-x: 6vw; --duo-y: -33vh; --duo-s: .42; }
+  .is-pinned .copy, .is-pinned .hero .copy, .is-pinned .about .copy, .is-pinned .live .copy, .is-pinned .formats .copy, .is-pinned .contacts .copy { left: 8vw; top: 14%; width: 84vw; }
   .is-pinned .scene h2 { font-size: 32px; line-height: 1.18; margin-bottom: 16px; }
   .is-pinned .copy h2 br { display: none; }
   .is-pinned .copy h2 em { display: inline; }
@@ -217,19 +207,10 @@ dialog .direct-telegram { margin: 22px 0 0 14px; }
   .is-pinned .live .art { left: 50%; top: 57%; width: 84vw; height: 30%; margin: 0; }
   .is-pinned .formats .copy { top: 14%; }
   .is-pinned .formats h2 { font-size: 32px; margin-bottom: 0; }
-  .format-tabs { gap: 6px; margin: 16px 0 18px; }
-  .format-tabs button { font-size: 14px; padding: 6px 12px; min-height: 38px; }
-  .format-panel h3 { font-size: 19px; margin-bottom: 10px; }
-  .format-panel p { font-size: 16px; line-height: 1.5; margin-bottom: 16px; }
-  .format-panel .button { margin-top: 0; }
   .is-pinned .formats .art { left: 76%; top: 62%; width: 30vw; height: 21%; margin: 0; }
   .is-pinned .format-environment { inset: 30% 0 11% 18%; opacity: .16; }
   .is-pinned .carriage { width: 74vw; left: 61%; top: 40%; }
   .carriage .dove-team { left: -29%; width: 45%; top: 38%; }
-  .is-pinned .weddings .copy { width: 84vw; }
-  .is-pinned .weddings h2 { font-size: 30px; }
-  .is-pinned .weddings h2 br { display: initial; }
-  .is-pinned .weddings .art { left: 44%; top: 48%; width: 70vw; height: 30%; margin: 0; }
   .is-pinned .couple-photo { left: 68%; top: 60%; width: 25vw; height: 24%; border-width: 4px; }
   .is-pinned .contacts .art { left: 64%; width: 64vw; top: 48%; height: 36%; margin: 0; }
   .is-pinned .contacts .actions { margin-top: 20px; }
@@ -250,9 +231,6 @@ dialog .direct-telegram { margin: 22px 0 0 14px; }
 }
 @media (max-height: 700px) and (min-width: 761px) {
   .is-pinned .formats .copy { top: 16%; }
-  .format-tabs { margin: 14px 0; gap: 6px; }
-  .format-tabs button { min-height: 36px; padding: 5px 12px; }
-  .format-panel p { margin-bottom: 14px; }
   .is-pinned .formats h2 { font-size: 40px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -268,12 +246,8 @@ dialog .direct-telegram { margin: 22px 0 0 14px; }
 .format-photographs { isolation: isolate; }
 .format-photographs .format-photo { position: absolute; inset: 0; opacity: 0; transition: opacity .55s ease, scale .8s ease; scale: 1.035; }
 .format-photographs .format-photo.is-active { opacity: 1; scale: 1; }
-.format-photo[data-format-photo="0"] { object-position: 28% 50%; }
-.format-photo[data-format-photo="2"] { object-position: 50% 45%; }
-.format-photo[data-format-photo="4"] { object-position: 50% 22%; }
 .contacts .art { border-radius: 0 0 46% 46%; box-shadow: none; border: 0; background: transparent; }
 .contacts .art img { filter: saturate(.96) contrast(.98) brightness(1.03); }
-.weddings .art { border: 7px solid #eee4d5; border-bottom-width: 22px; rotate: -3deg; }
 .carriage .dove-team { translate: var(--dove-lead, 0px) var(--dove-lift, 0px); }
 .carriage-shadow { scale: var(--shadow-scale, 1); }
 .paper-bank { position: absolute; left: -17%; right: -15%; top: 91%; height: 27%; z-index: 3; background: linear-gradient(var(--bg), transparent 95%); mask-image: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent); clip-path: polygon(0 26%, 9% 19%, 18% 24%, 29% 12%, 40% 18%, 51% 5%, 63% 14%, 74% 7%, 86% 20%, 100% 12%, 100% 100%, 0 100%); }
@@ -282,7 +256,6 @@ dialog .direct-telegram { margin: 22px 0 0 14px; }
 .is-pinned .formats .copy { width: 44vw; }
 .is-pinned .formats .art { left: 75%; top: 20%; width: 32vw; height: 62%; }
 .is-pinned .format-environment { opacity: .14; }
-.is-pinned .weddings .art { left: 62%; width: 40vw; }
 .is-pinned .couple-photo { rotate: 5deg; border: 6px solid #eee4d5; border-bottom-width: 20px; }
 @media (max-width: 760px) {
   .is-pinned .hero .art { left: 62%; width: 72vw; top: 49%; height: 36%; }
@@ -290,7 +263,6 @@ dialog .direct-telegram { margin: 22px 0 0 14px; }
   .is-pinned .formats .copy { width: 84vw; }
   .is-pinned .formats .art { left: 62%; top: 61%; width: 63vw; height: 24%; border-width: 5px; border-bottom-width: 15px; }
   .is-pinned .format-environment { opacity: .10; }
-  .is-pinned .weddings .art { left: 43%; width: 70vw; }
   .is-pinned .couple-photo { border-width: 4px; border-bottom-width: 12px; }
   .is-pinned .contacts .art { top: 54%; height: 30%; }
   .is-pinned .contacts .copy [data-telegram], .is-pinned .contacts .copy [data-phone] { display: block; width: fit-content; margin: 8px 0 0; }
@@ -419,7 +391,7 @@ dialog .direct-telegram { margin: 22px 0 0 14px; }
 
 /* Mobile only, short screens (iPhone Safari with bars): tighter text so photos don't collide */
 @media (max-width: 760px) and (max-height: 700px) {
-  .is-pinned .copy, .is-pinned .hero .copy, .is-pinned .about .copy, .is-pinned .live .copy, .is-pinned .formats .copy, .is-pinned .weddings .copy, .is-pinned .contacts .copy { top: 12%; }
+  .is-pinned .copy, .is-pinned .hero .copy, .is-pinned .about .copy, .is-pinned .live .copy, .is-pinned .formats .copy, .is-pinned .contacts .copy { top: 12%; }
   .is-pinned .scene h2 { font-size: 27px; margin-bottom: 10px; }
   .is-pinned .copy > p:not(.eyebrow) { font-size: 15px; line-height: 1.4; }
   .is-pinned .about .principles { margin-top: 10px; }
@@ -553,13 +525,11 @@ dialog .direct-telegram { margin: 22px 0 0 14px; }
 .chain li:last-child { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(214, 161, 139, .25), 0 12px 26px -14px #000c; }
 
 /* Steps appear one by one, sliding in from their side; the arrow draws after the card. */
-.side-her .chain li, .chain-him li { opacity: 0; translate: -18px 10px; transition: opacity .5s ease, translate .6s cubic-bezier(.2, .7, .2, 1); }
-.side-her .chain li:nth-child(even), .chain-him li:nth-child(even) { translate: 18px 10px; }
-.side-her .chain li::after, .chain-him li::after { opacity: 0; transition: opacity .4s ease .35s; }
-.side-her .chain li.is-in, .chain-him.is-in li { opacity: 1; translate: 0 0; }
-.side-her .chain li.is-in::after, .chain-him.is-in li::after { opacity: 1; }
-.chain-him li { transition-delay: calc(.5s + var(--i) * .3s); }
-.chain-him li::after { transition-delay: calc(.85s + var(--i) * .3s); }
+.side-her .chain li { opacity: 0; translate: -18px 10px; transition: opacity .5s ease, translate .6s cubic-bezier(.2, .7, .2, 1); }
+.side-her .chain li:nth-child(even) { translate: 18px 10px; }
+.side-her .chain li::after { opacity: 0; transition: opacity .4s ease .35s; }
+.side-her .chain li.is-in { opacity: 1; translate: 0 0; }
+.side-her .chain li.is-in::after { opacity: 1; }
 
 .is-pinned .chain li { margin-bottom: 24px; padding: 8px 14px 8px 46px; font-size: 13.5px; }
 .is-pinned .chain li::before { width: 24px; height: 24px; font-size: 11px; left: 11px; }
@@ -574,8 +544,8 @@ dialog .direct-telegram { margin: 22px 0 0 14px; }
   .chain li:nth-child(even), .is-pinned .chain li:nth-child(even) { margin-left: 10%; }
   .chain li::before, .is-pinned .chain li::before { width: 17px; height: 17px; left: 5px; font-size: 9px; box-shadow: 0 0 0 2px rgba(214, 161, 139, .14); }
   .chain li:not(:last-child)::after, .is-pinned .chain li:not(:last-child)::after { height: 14px; width: 34px; top: calc(100% + 1px); }
-  .side-her .chain li, .chain-him li { translate: -10px 6px; }
-  .side-her .chain li:nth-child(even), .chain-him li:nth-child(even) { translate: 10px 6px; }
+  .side-her .chain li { translate: -10px 6px; }
+  .side-her .chain li:nth-child(even) { translate: 10px 6px; }
 }
 @media (max-width: 760px) and (max-height: 700px) {
   .is-pinned .chain li { margin-bottom: 11px; padding: 3px 6px 3px 24px; font-size: 10px; }
@@ -588,7 +558,6 @@ dialog .direct-telegram { margin: 22px 0 0 14px; }
 .side-him .gift-stage { height: 190px; }
 .side-him .gift-label { display: inline-block; margin-top: 4px; border-bottom: 1px solid currentColor; font-size: 15px; }
 .side-him .gift.is-open .gift-label { font-size: 13px; }
-.side-him .chain-him { margin-top: 16px; }
 @media (min-width: 761px) and (max-height: 820px) {
   .is-pinned .side-him .gift-stage { height: 150px; }
   .is-pinned .side-him .gift-box, .is-pinned .side-him .gift-glow { width: min(200px, 50%); }
@@ -601,7 +570,6 @@ dialog .direct-telegram { margin: 22px 0 0 14px; }
   .side-him .gift-car { width: 78%; bottom: 2px; }
   .side-him .gift-label, .is-pinned .side-him .gift-label { font-size: 11.5px; margin-top: 2px; }
   .side-him .gift.is-open .gift-label { font-size: 10.5px; }
-  .side-him .chain-him { margin-top: 8px; }
 }
 
 /* Smoothness: animated pieces get their own GPU layers; idle loops stop when unseen */
@@ -610,3 +578,56 @@ dialog .direct-telegram { margin: 22px 0 0 14px; }
 .is-pinned .hero .art img, .is-pinned .hero-paper { will-change: transform; }
 .stage::before { mix-blend-mode: normal; }
 .reviews, .contact-end { content-visibility: auto; contain-intrinsic-size: auto 900px; }
+
+/* Client texts, word for word */
+.facts { list-style: none; margin: 0; padding: 0; max-width: 46ch; }
+.facts li { margin: 0 0 7px; font-size: 16px; line-height: 1.4; }
+.is-pinned .about .copy { top: 13%; }
+.is-pinned .about .about-sub { margin-top: 16px; }
+.him-note { margin: 18px auto 0; max-width: 40ch; padding: 18px 22px; border: 1px solid var(--accent); border-radius: 16px; background: var(--surface); font-size: 17px; line-height: 1.5; opacity: 0; translate: 0 12px; transition: opacity .6s ease, translate .7s cubic-bezier(.2, .7, .2, 1); }
+.him-note.is-in { opacity: 1; translate: 0 0; }
+
+/* Formats: one plain page */
+.format-list { list-style: none; margin: 28px 0 0; padding: 0; max-width: 40ch; }
+.format-list li { margin: 0 0 18px; font-size: 20px; line-height: 1.35; }
+.format-list span { display: block; margin-top: 4px; font-size: 16px; color: var(--muted); }
+.is-pinned .formats .copy { top: 20%; width: 40vw; }
+.is-pinned .formats h2 { font-size: clamp(32px, 3.3vw, 52px); }
+.is-pinned .formats .art { left: 72%; top: 17%; width: 38vw; height: 48%; rotate: -2deg; }
+.is-pinned .formats .couple-photo { left: 76%; top: 50%; width: 16vw; height: 34%; }
+@media (min-width: 761px) and (max-height: 820px) {
+  .facts li { font-size: 14.5px; margin-bottom: 4px; }
+  .is-pinned .about .copy { top: 11%; }
+  .is-pinned .about h2 { font-size: 40px; margin-bottom: 10px; }
+  .is-pinned .about .about-sub { font-size: 24px; margin: 10px 0 6px; }
+  .is-pinned .about .stats { margin-top: 10px; }
+  .him-note { margin-top: 12px; padding: 14px 18px; font-size: 15px; }
+}
+@media (max-width: 760px) {
+  .facts li { font-size: 14px; line-height: 1.35; margin-bottom: 4px; }
+  .is-pinned .about .copy { top: 11%; }
+  .is-pinned .about .about-sub { margin: 10px 0 5px; font-size: 21px; }
+  .him-note { margin-top: 10px; padding: 11px 12px; font-size: 13px; line-height: 1.42; border-radius: 12px; }
+  .format-list { margin-top: 18px; }
+  .format-list li { font-size: 17px; margin-bottom: 12px; }
+  .format-list span { font-size: 14.5px; }
+  .is-pinned .formats .copy { top: 13%; width: 84vw; }
+  .is-pinned .formats h2 { font-size: 28px; }
+  .is-pinned .formats .art { left: 50%; top: 56%; width: 80vw; height: 30%; }
+  .is-pinned .formats .couple-photo { display: none; }
+}
+@media (max-width: 760px) and (max-height: 700px) {
+  .facts li { font-size: 12.5px; margin-bottom: 2px; }
+  .is-pinned .about .about-sub { margin: 7px 0 3px; font-size: 18px; }
+  .is-pinned .formats h2 { font-size: 24px; }
+  .format-list li { font-size: 15.5px; }
+}
+
+/* The longer intro line must not push the button under the promo */
+@media (min-width: 761px) { .hero .copy > .hero-intro, .is-pinned .hero .copy > .hero-intro { max-width: none; font-size: clamp(17px, 1.5vw, 24px); } }
+@media (min-width: 761px) { .hero .copy.copy, .is-pinned .hero .copy.copy { width: 46vw; top: max(45%, calc(17.5% + 16.4vw)); } }
+@media (min-width: 761px) and (max-height: 820px) { .hero .hero-video.hero-video { left: calc(8vw + 210px); } }
+@media (max-width: 760px) and (max-height: 760px) { .is-pinned .hero .copy > .hero-intro { font-size: 15px; } .is-pinned .hero .copy .actions { margin-top: 10px; } }
+@media (min-width: 761px) and (min-height: 821px) { .is-pinned .about .stats { margin-top: 26px; } }
+.stats dt { white-space: nowrap; }
+@media (max-width: 760px) { .is-pinned .about .stats { gap: 14px; } .stats dt, .is-pinned .about .stats dt { font-size: 22px; } }

@@ -1,4 +1,4 @@
-var SLOW_FROM = .255, SLOW_TO = .335, SLOW_EXTRA = .08;
+var SLOW_FROM = .255, SLOW_TO = .335, SLOW_EXTRA = .08, STORY_END = .88; // the timeline stops after the formats chapter
 const story = document.querySelector('.story');
 const stage = story.querySelector('.stage');
 const scenes = [...story.querySelectorAll('.scene')];
@@ -8,9 +8,9 @@ const carriageCaption = story.querySelector('.carriage-caption');
 const captionText = carriageCaption.querySelector('p');
 const chapterPaper = story.querySelector('.chapter-paper');
 // Longer windows make every paper turn readable on a deliberate scroll.
-const paperTransitions = [[.325, .43], [.895, .965]];
+const paperTransitions = [[.325, .43]];
 const paperChapter = chapterPaper.querySelector('.paper-chapter');
-const paperTitles = ['Владислав в деле', 'Люди и чувства'];
+const paperTitles = ['Видео с мероприятий'];
 const carriageMessage = 'Ваша история заслуживает красивого начала.';
 let typedCharacters = -1;
 const waveSprite = carriage.querySelector('[data-sprite="wave"]');
@@ -42,23 +42,17 @@ const previous = story.querySelector('[data-direction="-1"]');
 const next = story.querySelector('[data-direction="1"]');
 const scrollHint = story.querySelector('.scroll-hint');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const formatTabs = [...document.querySelectorAll('[data-format-index]')];
-const formatPanels = [...document.querySelectorAll('.format-panel')];
-const environments = [...document.querySelectorAll('[data-environment]')];
-const formatPhotos = [...document.querySelectorAll('[data-format-photo]')];
 const config = window.SITE_CONFIG || {};
 const duoPanel = story.querySelector('.duo-panel');
 const herSteps = [...story.querySelectorAll('.side-her .chain li')];
 const strips = [['gallery', .255, .335], ['live', .405, .52]].map(([id, from, to]) => ({track: document.querySelector('#' + id + ' .strip-track'), from, to}));
 // Stops for one wheel flick on desktop: every chapter plus the long ones in the middle.
-const stops = [0, .145, .26, .2975, .335, .41, .52, .625, .73, .815, .845, .875, .965];
+const stops = [0, .145, .26, .2975, .335, .41, .52, .625, .73, .835];
 let pinned = false;
 let scrollRange = 1;
 let activeIndex = -1;
 let scheduled = false;
 let lastProgress = 0;
-let currentFormat = -1;
-let formatLocked = false;
 
 // Colors follow the same scroll timeline as the six scenes.
 const colorStops = [
@@ -66,8 +60,7 @@ const colorStops = [
   {at: .12, bg: '#29232b', surface: '#382f37', ink: '#f5eee7', muted: '#d1c2c8', accent: '#d6a18b', accentSoft: '#f1cbb7'},
   {at: .24, bg: '#2b2329', surface: '#3b2f36', ink: '#f5eee7', muted: '#d1c2c8', accent: '#d6a18b', accentSoft: '#f1cbb7'},
   {at: .38, bg: '#30272b', surface: '#413237', ink: '#f5eee7', muted: '#d1c2c8', accent: '#d6a18b', accentSoft: '#f1cbb7'},
-  {at: .78, bg: '#203b34', surface: '#304c42', ink: '#f5eee7', muted: '#d1cec3', accent: '#d6a18b', accentSoft: '#f1cbb7'},
-  {at: .93, bg: '#283e35', surface: '#394f44', ink: '#f5eee7', muted: '#d1cec3', accent: '#d6a18b', accentSoft: '#f1cbb7'}
+  {at: .78, bg: '#203b34', surface: '#304c42', ink: '#f5eee7', muted: '#d1cec3', accent: '#d6a18b', accentSoft: '#f1cbb7'}
 ];
 const colorProperties = {
   bg: '--bg',
@@ -102,19 +95,10 @@ function updateScrollColors(progress) {
   const amount = reducedMotion.matches || from === to ? 0 : Math.round(ease(range(progress, from.at, to.at)) * 16) / 16;
   const colors = {};
   for (const key of Object.keys(colorProperties)) colors[key] = blendColor(from[key], to[key], amount);
-  // Keep the text readable while the paper lightens between the last two scenes.
-  const luminance = colors.bg.map(channel => {
-    const value = channel / 255;
-    return value <= .04045 ? value / 12.92 : Math.pow((value + .055) / 1.055, 2.4);
-  }).reduce((sum, channel, index) => sum + channel * [.2126, .7152, .0722][index], 0);
-  if (index === 5 && colorStops[6]) {
-    const textPalette = luminance > .179 ? colorStops[6] : colorStops[5];
-    for (const key of ['ink', 'muted', 'accent', 'accentSoft']) colors[key] = blendColor(textPalette[key], textPalette[key], 0);
-  }
   const signature = Object.values(colors).flat().join(',');
   if (signature === appliedColors) return;
   appliedColors = signature;
-  themeRoot.style.colorScheme = luminance > .179 ? 'light' : 'dark';
+  themeRoot.style.colorScheme = 'dark';
 
   for (const [key, property] of Object.entries(colorProperties)) {
     themeRoot.style.setProperty(property, 'rgb(' + colors[key].join(',') + ')');
@@ -162,47 +146,16 @@ function setLayer(element, opacity, transform) {
   if (transform) put(element, 'transform', transform);
 }
 
-function selectFormat(index, manual = false) {
-  if (manual) formatLocked = true;
-  if (currentFormat === index) return;
-  currentFormat = index;
-  formatTabs.forEach((tab, position) => {
-    const selected = position === index;
-    tab.setAttribute('aria-selected', String(selected));
-    tab.tabIndex = selected ? 0 : -1;
-    formatPanels[position].hidden = !selected;
-    environments[position].classList.toggle('is-active', selected);
-    formatPhotos[position].classList.toggle('is-active', selected);
-    formatPhotos[position].setAttribute('aria-hidden', String(!selected));
-  });
-}
-
-formatTabs.forEach((tab, index) => {
-  tab.addEventListener('click', () => selectFormat(index, true));
-  tab.addEventListener('keydown', event => {
-    let target = index;
-    if (event.key === 'ArrowRight') target = (index + 1) % formatTabs.length;
-    else if (event.key === 'ArrowLeft') target = (index + formatTabs.length - 1) % formatTabs.length;
-    else if (event.key === 'Home') target = 0;
-    else if (event.key === 'End') target = formatTabs.length - 1;
-    else return;
-    event.preventDefault();
-    selectFormat(target, true);
-    formatTabs[target].focus();
-  });
-});
-selectFormat(0);
-
 // The photo strip gets twice the scroll distance: raw scroll is stretched there and squeezed back for the timeline.
 function warp(raw) {
-  const u = raw * (1 + SLOW_EXTRA);
+  const u = raw * (STORY_END + SLOW_EXTRA);
   if (u < SLOW_FROM) return u;
   if (u < SLOW_FROM + 2 * SLOW_EXTRA) return SLOW_FROM + (u - SLOW_FROM) / 2;
-  return Math.min(1, u - SLOW_EXTRA);
+  return Math.min(STORY_END, u - SLOW_EXTRA);
 }
 function unwarp(p) {
   const u = p < SLOW_FROM ? p : p < SLOW_TO ? SLOW_FROM + 2 * (p - SLOW_FROM) : p + SLOW_EXTRA;
-  return u / (1 + SLOW_EXTRA);
+  return u / (STORY_END + SLOW_EXTRA);
 }
 
 // Photos of later scenes start loading only as the story approaches them.
@@ -282,7 +235,7 @@ function renderStory() {
     const artOpacity = scene.id === 'live' ? artIn * (1 - ease(range(progress, .52, .555))) : artIn;
     put(art, 'opacity', +artOpacity.toFixed(4));
     setInert(art, artOpacity < .5);
-    if (scene.id === 'formats' || scene.id === 'weddings') {
+    if (formats) {
       put(art, 'clip-path', 'inset(0 ' + ((1 - artIn) * 100).toFixed(2) + '% 0 0)');
     }
     if (progress >= start) current = index;
@@ -330,13 +283,7 @@ function renderStory() {
   setLayer(carriage, rideIn * (1 - rideOut),
     'translateX(calc(-50% + var(--carriage-stop-x) * ' + (1 - duoLift).toFixed(3) + ' + ' + ((1 - rideIn) * 70 - rideOut * 115).toFixed(3) + 'vw)) translateY(calc(var(--duo-y) * ' + duoLift.toFixed(3) + ')) scale(calc(1 - var(--duo-s) * ' + duoLift.toFixed(3) + '))');
 
-  if (progress < .77 || progress > .93) formatLocked = false;
-  if (!formatLocked) {
-    const count = formatTabs.length;
-    const index = Math.min(count - 1, Math.floor(range(progress, .82, .88) * count));
-    selectFormat(index);
-  }
-  put(progressBar, 'transform', 'scaleX(' + progress.toFixed(4) + ')');
+  put(progressBar, 'transform', 'scaleX(' + (progress / STORY_END).toFixed(4) + ')');
   const hintOpacity = 1 - range(progress, .01, .06);
   put(scrollHint, 'opacity', +hintOpacity.toFixed(3));
   // A hidden hint must not keep repainting its pulse animation.
@@ -474,11 +421,6 @@ function goToScene(index, behavior = 'smooth') {
 function closeMenu() {}
 
 function hashTarget(hash) {
-  const legacyFormat = /^#format-([2-5])$/.exec(hash);
-  if (legacyFormat) {
-    selectFormat(Number(legacyFormat[1]) - 1, true);
-    return scenes.findIndex(scene => scene.id === 'formats');
-  }
   return scenes.findIndex(scene => '#' + scene.id === hash);
 }
 
@@ -618,7 +560,7 @@ if (!endpoint && telegram) {
 }
 document.querySelectorAll('[data-open]').forEach(button => {
   button.addEventListener('click', () => {
-    selectedFormat = button.dataset.format || (scenes[activeIndex] && scenes[activeIndex].id === 'formats' ? formatPanels[currentFormat].querySelector('h3').textContent : '');
+    selectedFormat = button.dataset.format || '';
     form.hidden = false;
     result.hidden = true;
     closeMenu();
@@ -724,8 +666,8 @@ if (giftButton) {
   let giftTimers = [];
   let giftAnimation = null;
   const later = (fn, ms) => giftTimers.push(setTimeout(fn, ms));
-  const showSteps = () => { giftText.hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => giftText.classList.add('is-in'))); };
-  const settle = () => { frame(giftBox, 5); frame(giftCar, 0); giftCar.style.opacity = 1; giftCar.style.transform = 'none'; showSteps(); };
+  const showNote = () => { giftText.hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => giftText.classList.add('is-in'))); };
+  const settle = () => { frame(giftBox, 5); frame(giftCar, 0); giftCar.style.opacity = 1; giftCar.style.transform = 'none'; showNote(); };
   const resetGift = () => {
     giftTimers.forEach(clearTimeout); giftTimers = [];
     if (giftAnimation) giftAnimation.cancel();
@@ -755,7 +697,7 @@ if (giftButton) {
       later(() => { clearInterval(dust); frame(giftCar, 2); }, 2000);
       later(() => frame(giftCar, 0), 2250);
     }, 1000);
-    later(showSteps, 3000);
+    later(showNote, 3000);
     later(() => giftButton.classList.remove('is-busy'), 3500);
   });
 }

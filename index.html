@@ -13,10 +13,10 @@
 <link rel="stylesheet" href="fonts.css?v=27">
 <link rel="preload" href="img/tarot-card.jpg" as="image" fetchpriority="high">
 <link rel="preload" href="img/hero-portrait-cutout-v1.webp" as="image">
-<link rel="stylesheet" href="story.css?v=76">
+<link rel="stylesheet" href="story.css?v=77">
 <link rel="stylesheet" href="hero.css?v=42">
 <script src="site-config.js?v=11" defer></script>
-<script src="story.js?v=76" defer></script>
+<script src="story.js?v=77" defer></script>
 </head>
 <body>
 <div class="tarot-intro" id="tarot-intro" aria-label="Интерактивная карта Таро">
@@ -61,24 +61,35 @@
     <p class="hero-role eyebrow">Свадьбы и корпоративы</p>
     <h1 class="poster-title" id="hero-title"><span>Владислав</span><em>Логвиненко</em></h1>
     <div class="copy">
-      <p class="hero-intro">Ведущий мероприятий<br>по всей стране</p>
+      <p class="hero-intro">Ведущий мероприятий по всей России и за границей<br><span>(но это не точно)</span></p>
       <div class="actions"><button class="button" type="button" data-open>Оставить заявку</button></div>
     </div>
     <div class="art"><img src="img/hero-portrait-cutout-v1.webp" alt="Владислав Логвиненко в чёрном костюме улыбается" width="1024" height="1536" fetchpriority="high"></div>
     <a class="hero-video" href="https://vkvideo.ru/video61488431_456239934?t=3m4s" id="work-link" data-video="456239934" data-extra="&t=3m4s" data-ratio="wide">
       <span class="hero-video-image"><img src="img/video/v456239934-hd.webp" alt="Промо: Владислав ведёт вечер перед гостями в зале" width="800" height="450" decoding="async"><span class="video-play" aria-hidden="true">▶</span></span>
-      <span class="hero-video-label">Владислав в деле<span>Смотреть промо</span></span>
+      <span class="hero-video-label">Так веду мероприятия<span>Смотреть промо</span></span>
     </a>
     <div class="hero-paper" aria-hidden="true"></div>
   </section>
 
   <section class="scene about" id="about" data-at=".12" data-label="Обо мне" aria-labelledby="about-title">
     <div class="copy"><p class="eyebrow">Козерог, вдруг это важно!</p><h2 id="about-title">Обо <em>мне</em></h2>
-      <p>Я Владислав Логвиненко. 18 лет занимался бальными танцами. Теперь на танцпол выхожу с микрофоном.</p>
-      <p>В 2018 году меня назвали лучшим молодым ведущим России.</p>
-      <h3 class="about-sub">Мой <em>стиль</em></h3>
-      <p>Люблю импровизацию и добрый юмор. На первой встрече расспрашиваю вас о близких. Так я понимаю, кому дать слово, кого поддержать шуткой и когда лучше помолчать.</p>
-      <dl class="stats"><div><dt>5</dt><dd>стран</dd></div><div><dt>17</dt><dd>городов России</dd></div><div><dt>1000+</dt><dd>мероприятий</dd></div></dl>
+      <ul class="facts">
+        <li>Интеллигентно смешно</li>
+        <li>Вовремя умею молчать</li>
+        <li>Занимался бальными танцами 18 лет</li>
+        <li>Лучший молодой ведущий России 2018!</li>
+        <li>Нахожу подход к любому поколению и статусу гостей</li>
+        <li>Для меня Ваше событие не очередное, а единственное, поэтому подготовку мы начнём сразу же после первой встречи</li>
+      </ul>
+      <h3 class="about-sub">Стиль <em>проведения</em></h3>
+      <ul class="facts">
+        <li>Разговорный жанр</li>
+        <li>Ненавязчивость</li>
+        <li>Знаю всё о гостях, но применяю это точечно</li>
+        <li>Импровизация</li>
+      </ul>
+      <dl class="stats"><div><dt>5</dt><dd>стран</dd></div><div><dt>17</dt><dd>городов России</dd></div><div><dt>Более 1000</dt><dd>мероприятий</dd></div></dl>
     </div>
     <div class="art"><img src="img/portrait-hangers.jpg" alt="Владислав улыбается, держа вешалки с костюмами" width="640" height="960" loading="lazy" decoding="async"></div>
   </section>
@@ -147,63 +158,26 @@
           </span>
           <span class="gift-label">Нажми на меня — я подарок</span>
         </button>
-        <ol class="chain chain-him" id="gift-text" hidden><li style="--i:0">Просто доверься ей</li><li style="--i:1">И наслаждайся процессом подготовки</li><li style="--i:2">Чтобы было легко, дарю тебе настойку</li><li style="--i:3">Все ингредиенты собраны своими руками на своём участке</li></ol>
+        <p class="him-note" id="gift-text" hidden>Просто доверься ей и наслаждайся процессом подготовки. Чтобы было легко, дарю тебе настойку, все ингредиенты собраны своими руками со своего участка.</p>
       </div>
     </div>
   </section>
 
   <section class="scene formats" id="formats" data-at=".78" data-label="Форматы" aria-labelledby="formats-title">
     <div class="format-environment" aria-hidden="true">
-      <img decoding="async" loading="lazy" data-src="img/venue-ballroom-v3.webp" class="environment is-active" data-environment="0" alt="" width="1024" height="1536">
-      <img decoding="async" loading="lazy" data-src="img/venue-ceremony-v3.webp" class="environment" data-environment="1" alt="" width="1024" height="1536">
-      <img decoding="async" loading="lazy" data-src="img/venue-dinner-v3.webp" class="environment" data-environment="2" alt="" width="1024" height="1536">
-      <img decoding="async" loading="lazy" data-src="img/venue-forest-v3.webp" class="environment" data-environment="3" alt="" width="1024" height="1536">
-      <img decoding="async" loading="lazy" data-src="img/venue-anniversary-v3.webp" class="environment" data-environment="4" alt="" width="1024" height="1536">
+      <img decoding="async" loading="lazy" data-src="img/venue-ballroom-v3.webp" class="environment is-active" alt="" width="1024" height="1536">
     </div>
     <div class="copy">
       <p class="eyebrow">Форматы</p>
-      <h2 id="formats-title">От камерных <em>до шумных</em></h2>
-      <div class="format-tabs" role="tablist" aria-label="Выберите формат свадьбы">
-        <button type="button" role="tab" id="format-tab-0" aria-controls="format-panel-0" aria-selected="true" tabindex="0" data-format-index="0">Камерный вечер</button>
-        <button type="button" role="tab" id="format-tab-1" aria-controls="format-panel-1" aria-selected="false" tabindex="-1" data-format-index="1">Свадьба</button>
-        <button type="button" role="tab" id="format-tab-2" aria-controls="format-panel-2" aria-selected="false" tabindex="-1" data-format-index="2">Национальная свадьба</button>
-        <button type="button" role="tab" id="format-tab-3" aria-controls="format-panel-3" aria-selected="false" tabindex="-1" data-format-index="3">Корпоратив</button>
-      </div>
-      <div class="format-panels">
-        <div class="format-panel" id="format-panel-0" role="tabpanel" aria-labelledby="format-tab-0" tabindex="0">
-          <h3>Камерный вечер</h3><p>От камерных событий на 7 человек: уютный вечер с близкими, больше разговоров и тёплых историй.</p>
-          <button class="button outline" type="button" data-open data-format="Камерный вечер">Обсудить формат</button>
-        </div>
-        <div class="format-panel" id="format-panel-1" role="tabpanel" aria-labelledby="format-tab-1" tabindex="0">
-          <h3>Свадьба</h3><p>До шумных свадебных вечеринок: тосты, первый танец и танцпол, который не пустеет.</p>
-          <button class="button outline" type="button" data-open data-format="Свадьба">Обсудить формат</button>
-        </div>
-        <div class="format-panel" id="format-panel-2" role="tabpanel" aria-labelledby="format-tab-2" tabindex="0">
-          <h3>Национальная свадьба</h3><p>Турецко-русская, американо-русская — соединяем традиции двух семей так, чтобы всем было близко.</p>
-          <button class="button outline" type="button" data-open data-format="Национальная свадьба">Обсудить формат</button>
-        </div>
-        <div class="format-panel" id="format-panel-3" role="tabpanel" aria-labelledby="format-tab-3" tabindex="0">
-          <h3>Корпоратив</h3><p>Корпоративные события: торжественный банкет или вечеринка с коллегами.</p>
-          <button class="button outline" type="button" data-open data-format="Корпоратив">Обсудить формат</button>
-        </div>
-      </div>
+      <h2 id="formats-title">От камерных событий на 7 человек <em>до шумных свадебных вечеринок</em></h2>
+      <ul class="format-list">
+        <li>Уютный вечер с близкими или национальная свадьба <span>Турецко-Русская свадьба, Американско-Русская свадьба</span></li>
+        <li>Корпоративные события <span>Банкет, вечеринка</span></li>
+      </ul>
     </div>
-    <div class="art format-photographs">
-      <img decoding="async" loading="lazy" class="format-photo is-active" data-format-photo="0" data-src="img/wedding-couple.jpg" alt="Владислав с молодожёнами на лесной церемонии" width="640" height="960">
-      <img decoding="async" loading="lazy" class="format-photo" data-format-photo="1" data-src="img/wedding-couple.jpg" alt="Владислав с молодожёнами у цветочной арки" width="640" height="960" aria-hidden="true">
-      <img decoding="async" loading="lazy" class="format-photo" data-format-photo="2" data-src="img/wedding-group.jpg" alt="Владислав с парой и близкими на свадьбе" width="1280" height="853" aria-hidden="true">
-      <img decoding="async" loading="lazy" class="format-photo" data-format-photo="3" data-src="img/portrait-forest.jpg" alt="Владислав среди зелени и подвесных люстр" width="853" height="1280" aria-hidden="true">
-      <img decoding="async" loading="lazy" class="format-photo" data-format-photo="4" data-src="img/portrait-velvet.jpg" alt="Улыбающийся Владислав на фоне бордового занавеса" width="853" height="1280" aria-hidden="true">
-    </div>
-  </section>
-
-  <section class="scene weddings" id="weddings" data-at=".93" data-label="Настоящие свадьбы" aria-labelledby="weddings-title">
-    <div class="copy"><p class="eyebrow">Настоящие свадьбы</p><h2 id="weddings-title">Люди.<br> Чувства.<br> <em>Воспоминания.</em></h2><p>Церемония, объятия и общее фото на память. Важнее всего — люди, с которыми вы разделили этот день.</p></div>
     <div class="art"><img decoding="async" loading="lazy" data-src="img/wedding-group.jpg" alt="Владислав с молодожёнами и гостями у цветочной арки" width="1280" height="853"></div>
     <img decoding="async" loading="lazy" class="couple-photo" data-src="img/wedding-couple.jpg" alt="Владислав с молодожёнами на лесной церемонии" width="640" height="960">
   </section>
-
-  
 
   <nav class="scene-controls" aria-label="Управление сценами">
     <button type="button" data-direction="-1" aria-label="Предыдущая сцена">Назад</button>
@@ -237,14 +211,14 @@
   <p class="rev-all"><a class="text-link" href="https://www.instagram.com/s/aGlnaGxpZ2h0OjE3ODU2MzY3NDQ4NjU3MDQz" target="_blank" rel="noopener">Все отзывы в Instagram →</a> <span class="rev-sep" aria-hidden="true">·</span> <a class="text-link" href="https://vk.ru/wall61488431_13053" target="_blank" rel="noopener">Видео-отзыв во ВКонтакте →</a> <span class="rev-sep" aria-hidden="true">·</span> <a class="text-link" href="https://vk.ru/wall61488431_12893" target="_blank" rel="noopener">Ещё видео-отзыв →</a></p>
 </section>
 <section class="contact-end" id="contacts" aria-labelledby="contacts-title">
-    <div class="copy"><p class="eyebrow">Продолжение начинается с вас</p><h2 id="contacts-title">Теперь —<br> <em>ваша история</em></h2><p>Ваши люди. Ваши чувства. Ваш вечер.<br>Расскажите о дате и ваших идеях — вместе придумаем, как всё будет.</p><div class="actions"><button class="button" type="button" data-open>Оставить заявку</button></div><div class="contact-alternatives"><a class="text-link" data-telegram hidden>Написать в Telegram</a><a class="text-link" data-phone hidden>Позвонить</a></div></div>
+    <div class="copy"><p class="eyebrow">Продолжение начинается с вас</p><h2 id="contacts-title">Теперь —<br> <em>ваша история</em></h2><p>Ваши люди. Ваши чувства. Ваш вечер.<br>Расскажите о дате и ваших идеях — вместе придумаем, как всё будет.</p><div class="actions"><button class="button" type="button" data-open>Оставить заявку</button></div><div class="contact-alternatives"><a class="text-link" data-telegram hidden>Написать в Telegram</a><a class="text-link" data-phone hidden>Позвонить</a><a class="text-link" href="https://www.instagram.com/v.logvinenko/" target="_blank" rel="noopener">Instagram</a><a class="text-link" href="https://vk.com/id61488431" target="_blank" rel="noopener">ВКонтакте</a></div></div>
     <div class="art"><img loading="lazy" decoding="async" src="img/portrait-forest.jpg" alt="Владислав в смокинге среди зелени и светящихся люстр" width="853" height="1280"></div>
   </section>
 
 
 <dialog id="video-dialog" aria-label="Видео"><button class="photo-close" type="button" aria-label="Закрыть">✕</button><div class="video-frame"><iframe title="Видео" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe></div></dialog>
 <dialog id="photo-dialog" aria-label="Фото"><button class="photo-close" type="button" aria-label="Закрыть">✕</button><button class="arrow prev" type="button" aria-label="Предыдущее фото">‹</button><img alt=""><button class="arrow next" type="button" aria-label="Следующее фото">›</button></dialog>
-<footer><span>Владислав Логвиненко</span><span>Ведущий свадеб · Москва</span><button type="button" data-open>Оставить заявку</button><a data-telegram hidden>Telegram</a><a data-phone hidden>Позвонить</a><a href="#top">Наверх</a></footer>
+<footer><span>Владислав Логвиненко</span><span>Ведущий свадеб · Москва</span><button type="button" data-open>Оставить заявку</button><a data-telegram hidden>Telegram</a><a data-phone hidden>Позвонить</a><a href="https://www.instagram.com/v.logvinenko/" target="_blank" rel="noopener">Instagram</a><a href="https://vk.com/id61488431" target="_blank" rel="noopener">ВКонтакте</a><a href="#top">Наверх</a></footer>
 
 <dialog id="contact-dialog" aria-labelledby="dialog-title">
   <div class="dialog-layout">
