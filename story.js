@@ -827,6 +827,15 @@ if (giftButton) {
     later(showNote, 3000);
     later(() => giftButton.classList.remove('is-busy'), 3500);
   });
+  // Phones: nothing to tap. The car already stands by the open gift and the words are there from the start.
+  const placeGift = () => {
+    resetGift();
+    giftButton.disabled = phone.matches;
+    giftButton.removeAttribute('aria-hidden');
+    if (phone.matches) { giftButton.setAttribute('aria-hidden', 'true'); giftButton.classList.add('is-open'); settle(); }
+  };
+  placeGift();
+  if (typeof phone.addEventListener === 'function') phone.addEventListener('change', placeGift);
 }
 const photoDialog = document.getElementById('photo-dialog');
 if (photoDialog) {
@@ -931,6 +940,32 @@ function fitSceneArt() {
 fitSceneArt();
 addEventListener('resize', fitSceneArt);
 addEventListener('load', fitSceneArt);
+
+// Phones: the largest text at which both columns still end above the progress line.
+let duoFitKey = '';
+function fitDuo() {
+  if (!pinned || !phone.matches) return;
+  const key = innerWidth + 'x' + duoPanel.clientHeight;
+  if (key === duoFitKey) return;
+  duoFitKey = key;
+  const note = document.getElementById('gift-text');
+  const wasHidden = note.hidden;
+  note.hidden = false;
+  const floor = duoPanel.clientTop + duoPanel.clientHeight;
+  const bottomOf = element => { let y = element.offsetHeight; for (let e = element; e && e !== duoPanel; e = e.offsetParent) y += e.offsetTop; return y; };
+  const lastStep = herSteps[herSteps.length - 1];
+  [['--her', lastStep, 17], ['--him', note, 17]].forEach(([name, element, largest]) => {
+    let size = largest;
+    do duoPanel.style.setProperty(name, size + 'px');
+    while (bottomOf(element) > floor && (size -= .25) >= 11);
+  });
+  note.hidden = wasHidden;
+}
+fitDuo();
+addEventListener('resize', fitDuo);
+addEventListener('load', () => { duoFitKey = ''; fitDuo(); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { duoFitKey = ''; fitDuo(); });
+if (window.ResizeObserver) new ResizeObserver(fitDuo).observe(duoPanel);
 addEventListener('orientationchange', () => setTimeout(fitSceneArt, 300));
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitSceneArt);
 

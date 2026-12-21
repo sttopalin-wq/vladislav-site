@@ -726,3 +726,28 @@ dialog .direct-telegram { margin: 22px 0 0 14px; }
   #photo-dialog .arrow.next { left: calc(50% + 10px); }
   #photo-dialog img { max-height: calc(100dvh - 150px); }
 }
+/* For her / for him on phones: as large as the screen allows. story.js (fitDuo) picks --her and --him. */
+@media (max-width: 760px) {
+  .is-pinned { --duo-s: .47; --duo-y: calc(51px - 11.6vw - 40svh); }
+  .is-pinned .duo-panel { top: calc(58px + 25.5vw); bottom: 82px; left: 8px; right: 8px; grid-template-columns: 1.32fr 1fr; gap: 8px; }
+  .is-pinned .side h3 { font-size: 23px; line-height: 1.1; margin-bottom: 6px; }
+  .is-pinned .chain li, .is-pinned .chain li:nth-child(even) { margin-bottom: .95em; padding: .3em .4em .3em 1.95em; font-size: var(--her, 13px); line-height: 1.2; }
+  .is-pinned .chain li:last-child { margin-bottom: 0; }
+  .is-pinned .chain li::before { left: .4em; width: 1.75em; height: 1.75em; font-size: .78em; }
+  .is-pinned .chain li:not(:last-child)::after { width: 1em; height: 1em; margin-left: -.5em; }
+  .is-pinned .side-him .gift { margin-top: 0; }
+  .is-pinned .side-him .gift-stage { height: 28vw; }
+  .is-pinned .side-him .gift-car { width: 88%; }
+  .is-pinned .side-him .gift-box, .is-pinned .side-him .gift-glow { width: 74%; }
+  .is-pinned .side-him .gift:not(.is-open) .gift-box { right: 4%; width: 92%; }
+  .is-pinned .side-him .gift-label { font-size: 14px; line-height: 1.25; white-space: normal; text-wrap: balance; border: 0; }
+  .is-pinned .side-him .gift.is-open .gift-label { font-size: 12.5px; }
+  .is-pinned .him-note { margin-top: 8px; padding: .7em .75em; font-size: var(--him, 14px); line-height: 1.33; }
+}
+@media (max-width: 760px) {
+  .side-him .gift, .side-him .gift:disabled { cursor: default; opacity: 1; }
+  .is-pinned .side-him .gift-stage { height: 31vw; }
+  .is-pinned .side-him .gift.is-open .gift-box { bottom: 5vw; }
+  .side-him .gift .gift-label, .is-pinned .side-him .gift .gift-label, .side-him .gift-glow { display: none; }
+  .is-pinned .side-him .gift-car { width: 94%; }
+}
