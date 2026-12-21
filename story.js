@@ -17,8 +17,12 @@ const waveSprite = carriage.querySelector('[data-sprite="wave"]');
 const wingSprite = carriage.querySelector('[data-sprite="wings"]');
 const waveSequence = [0, 1, 2, 3, 4, 5, 2, 1, 0, 1, 2, 3, 4, 5, 2, 1, 0];
 let spritesReady = false;
+let spritesAsked = false;
+const phone = matchMedia('(max-width: 760px)');
 
-// Decode both sheets before switching from the original static cutouts.
+// The carriage sheets are heavy, so they wait until the photos are on their way.
+function loadSprites() {
+spritesAsked = true;
 Promise.all(['img/carriage-aligned-microphone-v2.webp', 'img/dove-flap-sheet-v1.webp'].map(src => {
   const image = new Image();
   image.src = src;
@@ -28,8 +32,10 @@ Promise.all(['img/carriage-aligned-microphone-v2.webp', 'img/dove-flap-sheet-v1.
   carriage.classList.add('sprites-ready');
   scheduleRender();
 }).catch(() => {
-  // The original carriage and pigeons remain available if a sheet cannot load.
+  // The static carriage and pigeons step in if a sheet cannot load.
+  carriage.classList.add('sprites-failed');
 });
+}
 
 function showSpriteFrame(element, frame, rows = 2) {
   if (element.dataset.frame === String(frame)) return;
@@ -161,9 +167,12 @@ function unwarp(p) {
 // Photos of later scenes start loading only as the story approaches them.
 const deferredImages = [...document.querySelectorAll('img[data-src]')].map(img => ({img, at: Number(img.closest('[data-at]').dataset.at)}));
 function wakeImages(progress) {
-  for (let i = deferredImages.length - 1; i >= 0; i--) {
+  // In page order, so the first photo a guest sees is also the first one requested.
+  for (let i = 0; i < deferredImages.length; i++) {
     const {img, at} = deferredImages[i];
-    if (progress >= at - .14) { img.src = img.dataset.src; deferredImages.splice(i, 1); }
+    if (progress < at - .14 || (phone.matches && img.closest('.gal-item:not(.is-best)'))) continue;
+    img.src = phone.matches && img.dataset.srcM || img.dataset.src;
+    deferredImages.splice(i--, 1);
   }
 }
 
@@ -187,6 +196,7 @@ function renderStory() {
   const turn = String(pinned ? +ease(range(progress, .025, .12)).toFixed(4) : 0);
   if (turn !== heroTurn) { heroTurn = turn; scenes[0].style.setProperty('--hero-turn', turn); }
   if (!pinned) return;
+  if (!spritesAsked && progress >= .2) loadSprites();
   lastProgress = progress;
   // Each sheet covers the outgoing photograph, then reveals the next chapter.
   const paperWindow = paperTransitions.find(([from, to]) => progress >= from && progress <= to);
@@ -242,8 +252,18 @@ function renderStory() {
   });
 
   // Photo and video strips travel sideways while their chapter is pinned.
-  strips.forEach(({track, from, to, distance}) => {
-    put(track, 'transform', 'translate3d(' + (-distance * ease(range(progress, from, to))).toFixed(1) + 'px,0,0)');
+  strips.forEach(strip => {
+    const travel = strip.distance * ease(range(progress, strip.from, strip.to));
+    if (!phone.matches) {
+      put(strip.track, 'transform', 'translate3d(' + (-travel).toFixed(1) + 'px,0,0)');
+      return;
+    }
+    // On phones the strip is a real swipeable row: the page scroll only nudges it on from wherever the finger left it.
+    put(strip.track, 'transform', 'none');
+    const row = strip.track.parentElement;
+    if (strip.travel === undefined) { strip.travel = travel; row.scrollLeft = travel; return; }
+    const shift = Math.trunc(travel - strip.travel);
+    if (shift) { strip.travel += shift; row.scrollLeft += shift; }
   });
 
   // Arrival, a fixed stop for the message, then the carriage lifts and the two columns unfold under it.
@@ -325,6 +345,7 @@ function resizeStory(event) {
     return;
   }
 
+  strips.forEach(strip => { strip.travel = undefined; strip.track.parentElement.scrollLeft = 0; });
   const wasPinned = pinned;
   const savedProgress = lastProgress;
   pinned = !reducedMotion.matches && innerHeight >= 620;
@@ -718,7 +739,32 @@ if (photoDialog) {
     if (event.key === 'ArrowLeft') show(shown - 1);
     if (event.key === 'ArrowRight') show(shown + 1);
   });
-  photoDialog.addEventListener('click', () => photoDialog.close());
+  let swiped = false;
+  let touchX = 0;
+  photoDialog.addEventListener('touchstart', event => { swiped = false; touchX = event.touches[0].clientX; }, {passive: true});
+  photoDialog.addEventListener('touchend', event => {
+    const moved = event.changedTouches[0].clientX - touchX;
+    if (Math.abs(moved) > 45) { swiped = true; show(shown + (moved < 0 ? 1 : -1)); }
+  }, {passive: true});
+  photoDialog.addEventListener('click', () => { if (swiped) swiped = false; else photoDialog.close(); });
+
+  const allPhotos = document.getElementById('all-photos');
+  const grid = allPhotos.querySelector('.all-photos-grid');
+  document.querySelectorAll('[data-all-photos]').forEach(button => button.addEventListener('click', () => {
+    if (!grid.children.length) items.forEach((item, index) => {
+      const cell = document.createElement('button');
+      const source = item.querySelector('img');
+      const image = new Image();
+      cell.type = 'button';
+      image.loading = 'lazy'; image.decoding = 'async'; image.alt = source.alt; image.width = 667; image.height = 1000;
+      cell.append(image);
+      grid.append(cell);
+      image.src = source.dataset.srcM;
+      cell.addEventListener('click', () => { show(index); photoDialog.showModal(); });
+    });
+    allPhotos.showModal();
+  }));
+  allPhotos.querySelector('.photo-close').addEventListener('click', () => allPhotos.close());
 }
 
 const videoDialog = document.getElementById('video-dialog');
@@ -741,7 +787,7 @@ if (videoDialog) {
 document.querySelectorAll('.rev').forEach(card => {
   const text = card.querySelector('.rev-text');
   const more = card.querySelector('.rev-more');
-  const check = () => { if (!card.classList.contains('is-open')) more.hidden = text.scrollHeight <= text.clientHeight + 1; };
+  const check = () => { if (!card.classList.contains('is-open')) more.hidden = !phone.matches && text.scrollHeight <= text.clientHeight + 1; };
   more.addEventListener('click', () => {
     const open = card.classList.toggle('is-open');
     more.textContent = open ? 'Свернуть' : 'Читать полностью';
@@ -771,7 +817,7 @@ function fitSceneArt() {
     const minTop = copyBottom + 14;
     if (wantTop >= minTop && wantTop + wantH <= limit) return;
     const top = Math.max(wantTop, minTop);
-    const h = Math.max(Math.min(wantH, limit - top), 90);
+    const h = Math.max(Math.min(wantH, limit - top), 64);
     art.style.top = Math.round(top) + 'px';
     art.style.height = Math.round(h) + 'px';
   });
@@ -787,4 +833,11 @@ if ('IntersectionObserver' in window) {
   new IntersectionObserver(entries => entries.forEach(entry => {
     if (entry.isIntersecting && !pinned) herSteps.forEach(step => step.classList.add('is-in'));
   })).observe(duoPanel);
+}
+
+// The phone dock steps aside where the contacts section shows its own button.
+const dock = document.getElementById('dock');
+if (dock && 'IntersectionObserver' in window) {
+  new IntersectionObserver(entries => entries.forEach(entry => dock.classList.toggle('is-away', entry.isIntersecting)), {rootMargin: '0px 0px -25% 0px'})
+    .observe(document.getElementById('contacts'));
 }
