@@ -461,15 +461,6 @@ dialog .direct-telegram { margin: 22px 0 0 14px; }
 .duo-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 5vw; margin-top: 40px; }
 .is-pinned .duo-panel { position: absolute; left: 7vw; right: 7vw; top: 33%; bottom: 100px; margin: 0; z-index: 12; opacity: 0; visibility: hidden; }
 .side h3 { font: 400 clamp(24px, 2.4vw, 36px)/1.2 var(--serif); color: var(--accent); margin: 0 0 12px; text-align: center; }
-.chain { list-style: none; padding: 0; margin: 0; }
-.chain li { position: relative; width: 78%; margin-bottom: 20px; padding: 7px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); font-size: 14px; line-height: 1.3; }
-.chain li:nth-child(even) { margin-left: 22%; }
-.chain li:not(:last-child)::after { content: '\2198\FE0E'; position: absolute; left: 62%; top: 100%; line-height: 20px; font-size: 16px; color: var(--accent); }
-.chain li:nth-child(even):not(:last-child)::after { content: '\2199\FE0E'; left: 30%; }
-.side-her .chain li { opacity: 0; translate: 0 14px; transition: opacity .45s ease, translate .45s ease; }
-.side-her .chain li.is-in { opacity: 1; translate: 0 0; }
-.chain-him li { opacity: 0; translate: 0 14px; transition: opacity .45s ease, translate .45s ease; transition-delay: calc(.6s + var(--i) * .3s); }
-.chain-him.is-in li { opacity: 1; translate: 0 0; }
 .car-gift { display: block; width: 100%; padding: 0 0 10px; border: 0; background: none; color: var(--accent-soft); cursor: pointer; font: inherit; }
 .car-sprite { position: relative; display: block; width: min(100%, 300px); margin: 0 auto; aspect-ratio: 2; background: url("img/gift-car-sheet.webp") 0 0 / 200% 300% no-repeat; filter: drop-shadow(0 10px 6px #0003); transition: scale .4s ease; }
 .car-gift:hover .car-sprite { scale: 1.04; }
@@ -478,7 +469,6 @@ dialog .direct-telegram { margin: 22px 0 0 14px; }
 .car-gift.is-open .bow { translate: 30px -60px; rotate: 40deg; opacity: 0; }
 .car-gift .gift-label { display: inline-block; margin-top: 6px; border-bottom: 1px solid currentColor; font-size: 15px; }
 .car-gift.is-open .gift-label { opacity: .6; }
-.is-pinned .side-him .chain li { font-size: 13px; }
 
 /* Contacts after the reviews */
 .contact-end { display: grid; grid-template-columns: 1.1fr 1fr; gap: 6vw; align-items: center; padding: 80px 8vw; background: var(--bg); }
@@ -504,10 +494,6 @@ dialog .direct-telegram { margin: 22px 0 0 14px; }
   .is-pinned .duo-panel { left: 3vw; right: 3vw; top: 27%; bottom: 84px; gap: 3vw; }
   .duo-panel { gap: 10px; }
   .side h3 { font-size: 22px; margin-bottom: 8px; }
-  .chain li { width: 90%; margin-bottom: 15px; padding: 5px 7px; font-size: 11.5px; border-radius: 9px; }
-  .chain li:nth-child(even) { margin-left: 10%; }
-  .chain li:not(:last-child)::after { line-height: 15px; font-size: 13px; }
-  .is-pinned .side-him .chain li { font-size: 11.5px; }
   .car-gift .gift-label { font-size: 12.5px; }
   .contact-end { grid-template-columns: 1fr; padding: 50px 20px; }
   .contact-end .art { height: 50svh; }
@@ -518,24 +504,15 @@ dialog .direct-telegram { margin: 22px 0 0 14px; }
 
 .side-him .car-gift { margin-top: 22px; }
 .is-pinned .duo-panel { top: 30%; }
-.is-pinned .chain li { margin-bottom: 14px; padding: 6px 11px; font-size: 13px; }
-.is-pinned .chain li:not(:last-child)::after { line-height: 14px; font-size: 13px; }
 @media (min-width: 761px) { .is-pinned .live .copy { width: 40vw; } .is-pinned .scene.live .strip { top: 47%; height: 41%; } }
-@media (min-width: 761px) and (max-height: 820px) { .is-pinned .duo-panel { top: 28%; } .is-pinned .chain li { margin-bottom: 11px; padding: 4px 10px; font-size: 12.5px; } .is-pinned .chain li:not(:last-child)::after { line-height: 11px; font-size: 11px; } .is-pinned { --duo-y: -45vh; --duo-s: .55; } }
+@media (min-width: 761px) and (max-height: 820px) { .is-pinned .duo-panel { top: 28%; } .is-pinned { --duo-y: -45vh; --duo-s: .55; } }
 
 @media (max-width: 760px) {
   .is-pinned { --duo-y: -37vh; --duo-s: .5; }
   .is-pinned .duo-panel { top: 28%; bottom: 74px; }
   .is-pinned .side h3 { font-size: 19px; margin-bottom: 5px; }
-  .is-pinned .chain li, .is-pinned .side-him .chain li { width: 94%; margin-bottom: 9px; padding: 4px 6px; font-size: 11px; line-height: 1.25; border-radius: 7px; }
-  .is-pinned .chain li:nth-child(even) { margin-left: 6%; }
-  .is-pinned .chain li:not(:last-child)::after { line-height: 9px; font-size: 9px; }
   .is-pinned .side-him .car-gift { margin-top: 4px; padding-bottom: 6px; }
   .is-pinned .car-gift .gift-label { font-size: 11.5px; }
-}
-@media (max-width: 760px) and (max-height: 700px) {
-  .is-pinned .chain li, .is-pinned .side-him .chain li { margin-bottom: 6px; padding: 2px 5px; font-size: 9.5px; }
-  .is-pinned .chain li:not(:last-child)::after { line-height: 6px; font-size: 7px; }
 }
 
 @media (max-width: 760px) {
@@ -563,3 +540,58 @@ dialog .direct-telegram { margin: 22px 0 0 14px; }
 
 /* Scenes ignore taps; the strips and the gift block must take them back. */
 .is-pinned .scene .strip, .is-pinned .duo-panel { pointer-events: auto; }
+
+/* ===== For her / for him: a path of numbered steps ===== */
+.chain { list-style: none; margin: 0; padding: 0; counter-reset: step; }
+.chain li {
+  counter-increment: step; position: relative; width: 74%; margin: 0 0 30px; padding: 10px 16px 10px 50px;
+  border: 1px solid rgba(214, 161, 139, .38); border-radius: 16px;
+  background: linear-gradient(135deg, rgba(255, 248, 239, .10), rgba(255, 248, 239, .02) 70%), var(--surface);
+  box-shadow: 0 10px 22px -14px #000c, inset 0 1px 0 rgba(255, 255, 255, .06);
+  font-size: 14px; line-height: 1.32; color: var(--ink);
+}
+.chain li:nth-child(even) { margin-left: 26%; }
+.chain li:last-child { margin-bottom: 0; }
+.chain li::before {
+  content: counter(step); position: absolute; left: 12px; top: 50%; translate: 0 -50%;
+  width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+  background: radial-gradient(circle at 35% 30%, #f6d6c4, var(--accent) 70%); color: #2a2026;
+  font: 600 12px/1 var(--sans, inherit); box-shadow: 0 0 0 4px rgba(214, 161, 139, .14);
+}
+.chain li:not(:last-child)::after {
+  content: ''; position: absolute; top: calc(100% + 2px); left: 56%; width: 64px; height: 26px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 34' fill='none' stroke='%23f1cbb7' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M3 2C3 20 24 26 50 27' stroke-dasharray='4 4'/%3E%3Cpath d='M44 22l7 5-7 5'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.chain li:nth-child(even):not(:last-child)::after { left: auto; right: 56%; scale: -1 1; }
+.chain li:last-child { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(214, 161, 139, .25), 0 12px 26px -14px #000c; }
+
+/* Steps appear one by one, sliding in from their side; the arrow draws after the card. */
+.side-her .chain li, .chain-him li { opacity: 0; translate: -18px 10px; transition: opacity .5s ease, translate .6s cubic-bezier(.2, .7, .2, 1); }
+.side-her .chain li:nth-child(even), .chain-him li:nth-child(even) { translate: 18px 10px; }
+.side-her .chain li::after, .chain-him li::after { opacity: 0; transition: opacity .4s ease .35s; }
+.side-her .chain li.is-in, .chain-him.is-in li { opacity: 1; translate: 0 0; }
+.side-her .chain li.is-in::after, .chain-him.is-in li::after { opacity: 1; }
+.chain-him li { transition-delay: calc(.5s + var(--i) * .3s); }
+.chain-him li::after { transition-delay: calc(.85s + var(--i) * .3s); }
+
+.is-pinned .chain li { margin-bottom: 24px; padding: 8px 14px 8px 46px; font-size: 13.5px; }
+.is-pinned .chain li::before { width: 24px; height: 24px; font-size: 11px; left: 11px; }
+.is-pinned .chain li:not(:last-child)::after { height: 21px; width: 56px; }
+@media (min-width: 761px) and (max-height: 820px) {
+  .is-pinned .chain li { margin-bottom: 18px; padding: 6px 12px 6px 42px; font-size: 12.5px; }
+  .is-pinned .chain li::before { width: 22px; height: 22px; left: 10px; }
+  .is-pinned .chain li:not(:last-child)::after { height: 18px; width: 52px; }
+}
+@media (max-width: 760px) {
+  .chain li, .is-pinned .chain li { width: 90%; margin-bottom: 16px; padding: 5px 7px 5px 27px; font-size: 11px; line-height: 1.25; border-radius: 10px; }
+  .chain li:nth-child(even), .is-pinned .chain li:nth-child(even) { margin-left: 10%; }
+  .chain li::before, .is-pinned .chain li::before { width: 17px; height: 17px; left: 5px; font-size: 9px; box-shadow: 0 0 0 2px rgba(214, 161, 139, .14); }
+  .chain li:not(:last-child)::after, .is-pinned .chain li:not(:last-child)::after { height: 14px; width: 34px; top: calc(100% + 1px); }
+  .side-her .chain li, .chain-him li { translate: -10px 6px; }
+  .side-her .chain li:nth-child(even), .chain-him li:nth-child(even) { translate: 10px 6px; }
+}
+@media (max-width: 760px) and (max-height: 700px) {
+  .is-pinned .chain li { margin-bottom: 11px; padding: 3px 6px 3px 24px; font-size: 10px; }
+  .is-pinned .chain li::before { width: 15px; height: 15px; left: 4px; font-size: 8px; }
+  .is-pinned .chain li:not(:last-child)::after { height: 10px; width: 26px; }
+}
