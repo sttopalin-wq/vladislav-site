@@ -35,7 +35,7 @@
 .hero-glow { position: absolute; inset: 4% -8% 0 25%; z-index: 0; pointer-events: none; background: radial-gradient(ellipse at 63% 46%, #a3747740, transparent 62%); }
 .hero-backpaper { position: absolute; z-index: 0; left: 60%; top: 17%; width: 31%; height: 67%; background: linear-gradient(140deg, #56404b, #342a35); rotate: -9deg; clip-path: polygon(3% 0, 100% 2%, 98% 94%, 75% 97%, 48% 95%, 20% 99%, 0 96%); }
 .hero-backpaper::after { content: ''; position: absolute; inset: 0; background: url('img/paper-grain.svg'); opacity: .13; }
-.hero-role { position: absolute; left: 8vw; top: 10%; margin: 0; z-index: 4; filter: opacity(calc(1 - var(--hero-turn, 0) * 1.6)); }
+.hero-role { position: absolute; left: 8vw; top: 10%; margin: 0; z-index: 4; opacity: calc(1 - var(--hero-turn, 0) * 1.6); }
 .hero .poster-title { position: absolute; left: 7.5vw; top: 17.5%; width: 85vw; margin: 0; font-size: clamp(56px, 7.6vw, 136px); line-height: 1.04; letter-spacing: -.055em; z-index: 1; pointer-events: none; translate: 0 calc(var(--hero-turn, 0) * -15svh); }
 .poster-title > span, .poster-title > em { display: block; width: fit-content; }
 .poster-title > em { margin-left: 5vw; color: #d6a18b; }

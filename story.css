@@ -105,7 +105,7 @@ em { color: var(--accent-soft); font-weight: 400; font-style: normal; }
 .is-pinned .stage::before { position: absolute; }
 .is-pinned .scene { position: absolute; inset: 0; min-height: 0; padding: 0; display: block; visibility: hidden; pointer-events: none; }
 .is-pinned .copy { position: absolute; left: 8vw; top: 25%; width: 36vw; pointer-events: auto; }
-.is-pinned .art { position: absolute; top: 16%; left: 67%; width: 32vw; height: 67%; transform: translateX(-50%); translate: var(--drift-x, 0) var(--drift-y, 0); scale: var(--art-scale, 1); }
+.is-pinned .art { position: absolute; top: 16%; left: 67%; width: 32vw; height: 67%; transform: translateX(-50%); }
 .is-pinned .hero .copy { width: 42vw; top: 25%; }
 .is-pinned .hero .art { left: 68%; width: 33vw; top: 13%; height: 71%; }
 .is-pinned .hero .hero-intro { max-width: 34ch; font-size: 18px; }
@@ -603,3 +603,10 @@ dialog .direct-telegram { margin: 22px 0 0 14px; }
   .side-him .gift.is-open .gift-label { font-size: 10.5px; }
   .side-him .chain-him { margin-top: 8px; }
 }
+
+/* Smoothness: animated pieces get their own GPU layers; idle loops stop when unseen */
+.is-pinned .scroll-hint.is-gone, .is-pinned .scroll-hint.is-gone span { animation: none; visibility: hidden; }
+.is-pinned .progress-track span, .is-pinned .duo-panel, .is-pinned .carriage-caption, .is-pinned .carriage-motion, .is-pinned .carriage-shadow { will-change: transform, opacity; }
+.is-pinned .hero .art img, .is-pinned .hero-paper { will-change: transform; }
+.stage::before { mix-blend-mode: normal; }
+.reviews, .contact-end { content-visibility: auto; contain-intrinsic-size: auto 900px; }

@@ -98,7 +98,8 @@ function updateScrollColors(progress) {
   }
   const from = colorStops[index];
   const to = colorStops[Math.min(index + 1, colorStops.length - 1)];
-  const amount = reducedMotion.matches || from === to ? 0 : ease(range(progress, from.at, to.at));
+  // 16 steps per hand-over: each step is under 1.5 colour units (invisible), but the whole page restyles 3x less often.
+  const amount = reducedMotion.matches || from === to ? 0 : Math.round(ease(range(progress, from.at, to.at)) * 16) / 16;
   const colors = {};
   for (const key of Object.keys(colorProperties)) colors[key] = blendColor(from[key], to[key], amount);
   // Keep the text readable while the paper lightens between the last two scenes.
@@ -141,10 +142,24 @@ function ease(value) {
   return value * value * (3 - 2 * value);
 }
 
+// Scroll frames only touch styles that actually changed: no needless style recalcs or repaints.
+let styleCache = new WeakMap();
+function put(element, property, value) {
+  value = String(value);
+  let cache = styleCache.get(element);
+  if (!cache) styleCache.set(element, cache = {});
+  if (cache[property] === value) return;
+  cache[property] = value;
+  element.style.setProperty(property, value);
+}
+function setInert(element, value) {
+  if (element.inert !== value) element.inert = value;
+}
+
 function setLayer(element, opacity, transform) {
-  element.style.opacity = opacity;
-  element.style.visibility = opacity > .005 ? 'visible' : 'hidden';
-  if (transform) element.style.transform = transform;
+  put(element, 'opacity', +opacity.toFixed(4));
+  put(element, 'visibility', opacity > .005 ? 'visible' : 'hidden');
+  if (transform) put(element, 'transform', transform);
 }
 
 function selectFormat(index, manual = false) {
@@ -199,14 +214,25 @@ function wakeImages(progress) {
   }
 }
 
+// Strip widths are measured once (and again after resize or a photo loads), never mid-frame.
+let stripsDirty = true;
+strips.forEach(strip => strip.track.addEventListener('load', () => { stripsDirty = true; scheduleRender(); }, true));
+function measureStrips() {
+  stripsDirty = false;
+  strips.forEach(strip => { strip.distance = Math.max(0, strip.track.scrollWidth - strip.track.parentElement.clientWidth); });
+}
+
+let heroTurn = '';
 function renderStory() {
   scheduled = false;
+  if (pinned && stripsDirty) measureStrips();
   const length = pinned ? scrollRange : Math.max(1, story.offsetHeight - innerHeight);
   const raw = clamp(-story.getBoundingClientRect().top / length);
   const progress = pinned ? warp(raw) : raw;
   if (deferredImages.length) wakeImages(pinned ? progress : 1);
   updateScrollColors(progress);
-  story.style.setProperty('--hero-turn', pinned ? ease(range(progress, .025, .12)) : 0);
+  const turn = String(pinned ? +ease(range(progress, .025, .12)).toFixed(4) : 0);
+  if (turn !== heroTurn) { heroTurn = turn; scenes[0].style.setProperty('--hero-turn', turn); }
   if (!pinned) return;
   lastProgress = progress;
   // Each sheet covers the outgoing photograph, then reveals the next chapter.
@@ -214,12 +240,13 @@ function renderStory() {
   if (paperWindow) {
     const turn = ease(range(progress, paperWindow[0], paperWindow[1]));
     const lift = -110 + turn * 220;
-    chapterPaper.style.visibility = 'visible';
-    chapterPaper.style.transform = 'translateX(' + lift + '%) rotate(' + (-4 + turn * 8) + 'deg)';
-    paperChapter.textContent = paperTitles[paperTransitions.indexOf(paperWindow)];
-    paperChapter.style.opacity = Math.sin(turn * Math.PI);
+    put(chapterPaper, 'visibility', 'visible');
+    put(chapterPaper, 'transform', 'translateX(' + lift.toFixed(2) + '%) rotate(' + (-4 + turn * 8).toFixed(3) + 'deg)');
+    const title = paperTitles[paperTransitions.indexOf(paperWindow)];
+    if (paperChapter.textContent !== title) paperChapter.textContent = title;
+    put(paperChapter, 'opacity', +Math.sin(turn * Math.PI).toFixed(4));
   } else {
-    chapterPaper.style.visibility = 'hidden';
+    put(chapterPaper, 'visibility', 'hidden');
   }
   let current = 0;
 
@@ -229,13 +256,13 @@ function renderStory() {
     const arriving = index === 0 ? 1 : ease(range(progress, start - .022, start + .022));
     const leaving = ease(range(progress, end - .022, end + .022));
     const opacity = arriving * (1 - leaving);
-    const wasHidden = scene.style.visibility === 'hidden';
+    const wasHidden = (styleCache.get(scene) || {}).visibility === 'hidden';
     setLayer(scene, opacity);
     if (opacity <= .005 && wasHidden) {
       if (progress >= start) current = index;
       return;
     }
-    scene.inert = opacity < .5;
+    setInert(scene, opacity < .5);
 
     const formats = scene.id === 'formats';
     const textStart = formats ? .80 : start;
@@ -244,27 +271,26 @@ function renderStory() {
     const textOut = ease(range(progress, copyEnd - .023, copyEnd - .003));
     const copy = scene.querySelector('.copy');
     const textOpacity = textIn * (1 - textOut);
-    copy.style.opacity = textOpacity;
-    copy.inert = textOpacity < .5;
-    copy.style.translate = '0 ' + ((1 - textIn) * 14 - textOut * 14) + 'px';
+    put(copy, 'opacity', +textOpacity.toFixed(4));
+    setInert(copy, textOpacity < .5);
+    put(copy, 'translate', '0 ' + ((1 - textIn) * 14 - textOut * 14).toFixed(2) + 'px');
 
     const art = scene.querySelector('.art');
     const artIn = formats ? ease(range(progress, .78, .82)) : arriving;
-    art.style.setProperty('--drift-x', ((1 - artIn) * 5 - leaving * 5) + 'vw');
-    art.style.setProperty('--drift-y', (1 - artIn) * 15 + 'px');
-    art.style.setProperty('--art-scale', 1 + leaving * .025);
-    art.style.opacity = scene.id === 'live' ? artIn * (1 - ease(range(progress, .52, .555))) : artIn;
-    art.inert = Number(art.style.opacity) < .5;
-    if (['formats', 'weddings'].includes(scene.id)) {
-      art.style.clipPath = 'inset(0 ' + ((1 - artIn) * 100).toFixed(2) + '% 0 0)';
+    put(art, 'translate', ((1 - artIn) * 5 - leaving * 5).toFixed(3) + 'vw ' + ((1 - artIn) * 15).toFixed(2) + 'px');
+    put(art, 'scale', +(1 + leaving * .025).toFixed(5));
+    const artOpacity = scene.id === 'live' ? artIn * (1 - ease(range(progress, .52, .555))) : artIn;
+    put(art, 'opacity', +artOpacity.toFixed(4));
+    setInert(art, artOpacity < .5);
+    if (scene.id === 'formats' || scene.id === 'weddings') {
+      put(art, 'clip-path', 'inset(0 ' + ((1 - artIn) * 100).toFixed(2) + '% 0 0)');
     }
     if (progress >= start) current = index;
   });
 
   // Photo and video strips travel sideways while their chapter is pinned.
-  strips.forEach(({track, from, to}) => {
-    const distance = Math.max(0, track.scrollWidth - track.parentElement.clientWidth);
-    track.style.transform = 'translateX(' + (-distance * ease(range(progress, from, to))).toFixed(1) + 'px)';
+  strips.forEach(({track, from, to, distance}) => {
+    put(track, 'transform', 'translate3d(' + (-distance * ease(range(progress, from, to))).toFixed(1) + 'px,0,0)');
   });
 
   // Arrival, a fixed stop for the message, then the carriage lifts and the two columns unfold under it.
@@ -283,9 +309,10 @@ function renderStory() {
   const duoLift = ease(range(progress, .64, .665));
   const duoOpacity = duoLift * (1 - ease(range(progress, .752, .768)));
   setLayer(duoPanel, duoOpacity);
-  duoPanel.inert = duoOpacity < .5;
+  setInert(duoPanel, duoOpacity < .5);
   herSteps.forEach((step, n) => step.classList.toggle('is-in', progress >= .668 + n * .009));
-  carriage.dataset.phase = progress < .59 ? 'arrival' : progress < .72 ? 'message' : progress < .755 ? 'wave' : 'departure';
+  const phase = progress < .59 ? 'arrival' : progress < .72 ? 'message' : progress < .755 ? 'wave' : 'departure';
+  if (carriage.dataset.phase !== phase) carriage.dataset.phase = phase;
   if (spritesReady) {
     const greeting = range(progress, .72, .755);
     const waveIndex = Math.min(waveSequence.length - 1, Math.floor(greeting * waveSequence.length));
@@ -293,15 +320,15 @@ function renderStory() {
     showSpriteFrame(wingSprite, Math.floor(ridePhase * 60) % 4);
   }
   const bounce = Math.sin((rideIn < 1 ? rideIn : rideOut) * Math.PI * 4);
-  carriage.style.setProperty('--ride-lift', (-Math.abs(bounce) * 9) + 'px');
-  carriage.style.setProperty('--ride-tilt', (bounce * .6) + 'deg');
-  carriage.style.setProperty('--dove-lead', ((1 - doveIn) * -22 - doveOut * 20) + 'px');
-  carriage.style.setProperty('--dove-lift', (-Math.abs(Math.sin(ridePhase * Math.PI * 6 + .6)) * 14) + 'px');
-  carriage.style.setProperty('--shadow-scale', 1 - Math.abs(bounce) * .15);
+  put(carriage, '--ride-lift', (-Math.abs(bounce) * 9).toFixed(2) + 'px');
+  put(carriage, '--ride-tilt', (bounce * .6).toFixed(3) + 'deg');
+  put(carriage, '--dove-lead', ((1 - doveIn) * -22 - doveOut * 20).toFixed(2) + 'px');
+  put(carriage, '--dove-lift', (-Math.abs(Math.sin(ridePhase * Math.PI * 6 + .6)) * 14).toFixed(2) + 'px');
+  put(carriage, '--shadow-scale', +(1 - Math.abs(bounce) * .15).toFixed(4));
   const riding = rideIn > .05 && rideOut < .98;
   carriage.classList.toggle('is-riding', riding);
   setLayer(carriage, rideIn * (1 - rideOut),
-    'translateX(calc(-50% + var(--carriage-stop-x) * ' + (1 - duoLift).toFixed(3) + ' + ' + ((1 - rideIn) * 70 - rideOut * 115) + 'vw)) translateY(calc(var(--duo-y) * ' + duoLift.toFixed(3) + ')) scale(calc(1 - var(--duo-s) * ' + duoLift.toFixed(3) + '))');
+    'translateX(calc(-50% + var(--carriage-stop-x) * ' + (1 - duoLift).toFixed(3) + ' + ' + ((1 - rideIn) * 70 - rideOut * 115).toFixed(3) + 'vw)) translateY(calc(var(--duo-y) * ' + duoLift.toFixed(3) + ')) scale(calc(1 - var(--duo-s) * ' + duoLift.toFixed(3) + '))');
 
   if (progress < .77 || progress > .93) formatLocked = false;
   if (!formatLocked) {
@@ -309,8 +336,11 @@ function renderStory() {
     const index = Math.min(count - 1, Math.floor(range(progress, .82, .88) * count));
     selectFormat(index);
   }
-  progressBar.style.transform = 'scaleX(' + progress + ')';
-  scrollHint.style.opacity = 1 - range(progress, .01, .06);
+  put(progressBar, 'transform', 'scaleX(' + progress.toFixed(4) + ')');
+  const hintOpacity = 1 - range(progress, .01, .06);
+  put(scrollHint, 'opacity', +hintOpacity.toFixed(3));
+  // A hidden hint must not keep repainting its pulse animation.
+  scrollHint.classList.toggle('is-gone', hintOpacity < .01);
 
   if (activeIndex !== current) {
     activeIndex = current;
@@ -341,6 +371,7 @@ function resizeStory(event) {
   lastWidth = innerWidth;
   lastHeight = innerHeight;
 
+  stripsDirty = true;
   if (isResizeEvent && !widthChanged && heightDelta < 160) {
     scrollRange = Math.max(1, story.offsetHeight - stage.offsetHeight);
     renderStory();
@@ -367,9 +398,8 @@ function resizeStory(event) {
       copy.style.removeProperty('opacity');
       copy.style.removeProperty('translate');
       const art = scene.querySelector('.art');
-      art.style.removeProperty('--drift-x');
-      art.style.removeProperty('--drift-y');
-      art.style.removeProperty('--art-scale');
+      art.style.removeProperty('translate');
+      art.style.removeProperty('scale');
       art.style.removeProperty('opacity');
       art.style.removeProperty('clip-path');
       art.inert = false;
@@ -379,6 +409,7 @@ function resizeStory(event) {
     duoPanel.inert = false;
     herSteps.forEach(step => step.classList.add('is-in'));
     strips.forEach(({track}) => track.style.removeProperty('transform'));
+    styleCache = new WeakMap();
     renderStory();
     return;
   }
