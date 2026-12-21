@@ -186,7 +186,7 @@ function measureStrips() {
     const before = strip.distance;
     strip.distance = Math.max(0, strip.track.scrollWidth - strip.track.parentElement.clientWidth);
     // A new width keeps the same photo under the finger.
-    if (before && strip.travel !== undefined) { strip.travel *= strip.distance / before; strip.x *= strip.distance / before; }
+    if (before && strip.travel !== undefined) { strip.travel *= strip.distance / before; moveStrip(strip, strip.x * strip.distance / before); }
   });
 }
 
@@ -581,6 +581,20 @@ addEventListener('hashchange', restoreHash);
 if (typeof reducedMotion.addEventListener === 'function') reducedMotion.addEventListener('change', resizeStory);
 else if (typeof reducedMotion.addListener === 'function') reducedMotion.addListener(resizeStory);
 resizeStory();
+// Safari can run this script before story.css is applied; the story height would then be frozen from the unstyled page
+// (over twice too long, with an empty tail). Measure again whenever the styles arrive.
+function recheckStory() {
+  if (!pinned) return;
+  const frozen = story.style.height;
+  story.style.removeProperty('height');
+  const natural = story.offsetHeight;
+  story.style.height = frozen;
+  if (Math.abs(natural - parseFloat(frozen)) > natural * .1) resizeStory();
+}
+document.querySelectorAll('link[rel="stylesheet"]').forEach(link => link.addEventListener('load', recheckStory));
+document.addEventListener('DOMContentLoaded', recheckStory);
+['load', 'pageshow'].forEach(name => addEventListener(name, recheckStory));
+requestAnimationFrame(recheckStory);
 if (location.hash) requestAnimationFrame(restoreHash);
 
 // Contact destinations are supplied by the site owner through public settings.
