@@ -560,3 +560,6 @@ dialog .direct-telegram { margin: 22px 0 0 14px; }
 @media (max-width: 430px) {
   .desktop-nav a[href="#top"] { display: none; }
 }
+
+/* Scenes ignore taps; the strips and the gift block must take them back. */
+.is-pinned .scene .strip, .is-pinned .duo-panel { pointer-events: auto; }
