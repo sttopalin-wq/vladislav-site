@@ -678,7 +678,7 @@ dialog::backdrop { background: var(--backdrop); backdrop-filter: blur(7px); }
 @media (max-width: 760px) {
   .is-pinned .side-him .gift-stage { height: 25vw; margin: var(--him-gap, 0px) 0; }
   .is-pinned .side-him .gift.is-open .gift-box { bottom: 4vw; }
-  .is-pinned .him-note { margin-top: 0; margin-bottom: 0; line-height: var(--him-line, 1.33); }
+  .is-pinned .him-note { margin-top: 0; margin-bottom: 0; line-height: var(--him-line, 1.33); text-align: center; }
 }
 /* Phones: the first screen stays and plays its turn while «Обо мне» slides over it */
 @media (max-width: 760px) {
@@ -698,3 +698,21 @@ dialog::backdrop { background: var(--backdrop); backdrop-filter: blur(7px); }
   .is-pinned .side-him .gift-label { position: absolute; top: 100%; left: 0; right: 0; margin: 0; transition: opacity .3s ease; }
   .is-pinned .side-him .gift.is-open .gift-label { opacity: 0; }
 }
+/* Phones: instead of a button, a point curls out into an arrow; the curl is drawn in and a plain arrow is left, swaying */
+.hint-curl { display: none; }
+@media (max-width: 760px) {
+  .story-open.is-pinned .scroll-hint { top: calc(100svh - 88px); width: 64px; height: 80px; padding: 0 !important; border: 0; background: none; animation: none; }
+  .story-open.is-pinned .scroll-hint:hover { transform: translateX(-50%); }
+  .story-open.is-pinned .scroll-hint b { display: block; position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .story-open.is-pinned .scroll-hint .hint-desktop, .story-open.is-pinned .scroll-hint span { display: none; }
+  /* The shaft of the arrow stands exactly on the middle of the screen, the curl goes to its right */
+  .hint-curl { display: block; position: absolute; left: calc(50% - 8.2px); top: 4px; width: 61px; height: 68px; overflow: visible; fill: none; stroke: var(--accent-soft); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; animation: hint-sway 2.4s ease-in-out 3.5s infinite; }
+  .hint-line { stroke-dasharray: 0 2; animation: hint-point .35s ease-out .3s both, hint-draw 1.5s cubic-bezier(.45, .05, .35, 1) .75s forwards, hint-pull .9s cubic-bezier(.5, 0, .2, 1) 2.6s forwards; }
+  .hint-head { stroke-dasharray: 0 2; opacity: 0; animation: hint-head .35s ease-out 2.15s forwards; }
+  .tarot-intro:not(.is-done) ~ main .hint-curl, .tarot-intro:not(.is-done) ~ main .hint-curl path, .scroll-hint.is-gone .hint-curl, .scroll-hint.is-gone .hint-curl path { animation: none; opacity: 0; }
+}
+@keyframes hint-point { from { opacity: 0; stroke-width: 0; } 60% { stroke-width: 7; } to { opacity: 1; stroke-width: 2.6; } }
+@keyframes hint-draw { from { stroke-dasharray: 0 2; } to { stroke-dasharray: 1 2; } }
+@keyframes hint-pull { from { stroke-dasharray: 1 2; stroke-dashoffset: 0; } to { stroke-dasharray: .2425 2; stroke-dashoffset: -.7575; } }
+@keyframes hint-head { from { opacity: 1; stroke-dasharray: 0 2; } to { opacity: 1; stroke-dasharray: 1 2; } }
+@keyframes hint-sway { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(8px); } }
