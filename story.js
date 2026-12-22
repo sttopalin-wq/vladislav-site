@@ -1,16 +1,15 @@
-var SLOW_FROM = .255, SLOW_TO = .335, SLOW_EXTRA = .08, STORY_END = .88; // the timeline stops after the formats chapter
-const story = document.querySelector('.story');
-const stage = story.querySelector('.stage');
+// Two pinned stretches (hero + about, carriage + formats) with the photo and video feeds scrolling normally between them.
+// Both share one timeline; `enter` is where the second one already is while it is still rising from below.
+const parts = [['.story-open', 0, 0, .17], ['.story-close', .545, .59, .85]].map(([selector, enter, from, to]) => {
+  const element = document.querySelector(selector);
+  return {element, stage: element.querySelector('.stage'), enter, from, to, range: 1};
+});
+const story = document.getElementById('story');
 const scenes = [...story.querySelectorAll('.scene')];
 const starts = scenes.map(scene => Number(scene.dataset.at));
 const carriage = story.querySelector('.carriage');
 const carriageCaption = story.querySelector('.carriage-caption');
 const captionText = carriageCaption.querySelector('p');
-const chapterPaper = story.querySelector('.chapter-paper');
-// Longer windows make every paper turn readable on a deliberate scroll.
-const paperTransitions = [[.325, .43]];
-const paperChapter = chapterPaper.querySelector('.paper-chapter');
-const paperTitles = ['Видео с мероприятий'];
 const carriageMessage = 'Ваша история заслуживает красивого начала.';
 let typedCharacters = -1;
 const waveSprite = carriage.querySelector('[data-sprite="wave"]');
@@ -42,10 +41,6 @@ function showSpriteFrame(element, frame, rows = 2) {
   element.dataset.frame = String(frame);
   element.style.backgroundPosition = (frame % 2) * 100 + '% ' + Math.floor(frame / 2) * 100 / (rows - 1) + '%';
 }
-const progressBar = story.querySelector('.progress-track span');
-const sceneLabel = story.querySelector('.scene-label');
-const previous = story.querySelector('[data-direction="-1"]');
-const next = story.querySelector('[data-direction="1"]');
 const scrollHint = story.querySelector('.scroll-hint');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const config = window.SITE_CONFIG || {};
@@ -60,11 +55,7 @@ const himWords = himNote.textContent.trim().split(/\s+/).map(word => {
   return span;
 });
 himNote.replaceChildren(...himWords.flatMap((span, n) => n ? [' ', span] : [span]));
-const strips = [['gallery', .255, .335], ['live', .405, .52]].map(([id, from, to]) => ({track: document.querySelector('#' + id + ' .strip-track'), from, to}));
-// Stops for one wheel flick on desktop: every chapter plus the long ones in the middle.
-const stops = [0, .145, .26, .2975, .335, .41, .52, .625, .73, .835];
 let pinned = false;
-let scrollRange = 1;
 let activeIndex = -1;
 let scheduled = false;
 let lastProgress = 0;
@@ -73,8 +64,8 @@ let lastProgress = 0;
 const colorStops = [
   {at: 0, bg: '#231c26', surface: '#302633', ink: '#f5eee7', muted: '#d1c2c8', accent: '#d6a18b', accentSoft: '#f1cbb7'},
   {at: .12, bg: '#29232b', surface: '#382f37', ink: '#f5eee7', muted: '#d1c2c8', accent: '#d6a18b', accentSoft: '#f1cbb7'},
-  {at: .24, bg: '#2b2329', surface: '#3b2f36', ink: '#f5eee7', muted: '#d1c2c8', accent: '#d6a18b', accentSoft: '#f1cbb7'},
-  {at: .38, bg: '#30272b', surface: '#413237', ink: '#f5eee7', muted: '#d1c2c8', accent: '#d6a18b', accentSoft: '#f1cbb7'},
+  {at: .165, bg: '#2b2329', surface: '#3b2f36', ink: '#f5eee7', muted: '#d1c2c8', accent: '#d6a18b', accentSoft: '#f1cbb7'},
+  {at: .56, bg: '#2b2329', surface: '#3b2f36', ink: '#f5eee7', muted: '#d1c2c8', accent: '#d6a18b', accentSoft: '#f1cbb7'},
   {at: .78, bg: '#203b34', surface: '#304c42', ink: '#f5eee7', muted: '#d1cec3', accent: '#d6a18b', accentSoft: '#f1cbb7'}
 ];
 const colorProperties = {
@@ -161,16 +152,19 @@ function setLayer(element, opacity, transform) {
   if (transform) put(element, 'transform', transform);
 }
 
-// The photo strip gets twice the scroll distance: raw scroll is stretched there and squeezed back for the timeline.
-function warp(raw) {
-  const u = raw * (STORY_END + SLOW_EXTRA);
-  if (u < SLOW_FROM) return u;
-  if (u < SLOW_FROM + 2 * SLOW_EXTRA) return SLOW_FROM + (u - SLOW_FROM) / 2;
-  return Math.min(STORY_END, u - SLOW_EXTRA);
+// The part on screen (or the last one passed) sets the point on the timeline.
+function currentPart() {
+  return parts[1].element.getBoundingClientRect().top < innerHeight ? parts[1] : parts[0];
 }
-function unwarp(p) {
-  const u = p < SLOW_FROM ? p : p < SLOW_TO ? SLOW_FROM + 2 * (p - SLOW_FROM) : p + SLOW_EXTRA;
-  return u / (STORY_END + SLOW_EXTRA);
+function readProgress() {
+  const part = currentPart();
+  const top = part.element.getBoundingClientRect().top;
+  if (top > 0) return part.enter + (part.from - part.enter) * clamp((1 - top / innerHeight) * 1.45); // the carriage is in place before the stage stops
+  return part.from + (part.to - part.from) * clamp(-top / part.range);
+}
+function scrollFor(progress) {
+  const part = progress >= parts[1].enter ? parts[1] : parts[0];
+  return scrollY + part.element.getBoundingClientRect().top + clamp((progress - part.from) / (part.to - part.from)) * part.range;
 }
 
 // Photos of later scenes start loading only as the story approaches them.
@@ -179,144 +173,63 @@ function wakeImages(progress) {
   // In page order, so the first photo a guest sees is also the first one requested.
   for (let i = 0; i < deferredImages.length; i++) {
     const {img, at} = deferredImages[i];
-    if (progress < at - .14 || (phone.matches && img.closest('.gal-item:not(.is-best)'))) continue;
-    if (phone.matches) img.loading = 'eager';
-    img.src = phone.matches && img.dataset.srcM || img.dataset.src;
+    if (progress < at - .14) continue;
+    img.src = img.dataset.src;
     deferredImages.splice(i--, 1);
   }
 }
 
-// Strip widths are measured once (and again after resize or a photo loads), never mid-frame.
-let stripsDirty = true;
-strips.forEach(strip => strip.track.addEventListener('load', () => { stripsDirty = true; scheduleRender(); }, true));
-// The row ends where its last card ends. The track's own width is not trusted: iPhone Safari makes it far wider
-// than the cards, and the row then slid off the screen and left an empty page.
-function stripLength({track}) {
-  let last = track.lastElementChild;
-  while (last && !last.offsetWidth) last = last.previousElementSibling;
-  if (!last) return 0;
-  const end = last.getBoundingClientRect().right - track.getBoundingClientRect().left;
-  return end + parseFloat(getComputedStyle(track).paddingRight) - track.parentElement.clientWidth;
-}
-function measureStrips() {
-  stripsDirty = false;
-  strips.forEach(strip => {
-    const before = strip.distance;
-    strip.distance = Math.max(0, stripLength(strip));
-    // A new width keeps the same photo under the finger.
-    if (before && strip.travel !== undefined) { strip.travel *= strip.distance / before; moveStrip(strip, strip.x * strip.distance / before); }
-  });
-}
-
-// The iPhone toolbar changes the height of the rows, and with it the width of every card.
-if (window.ResizeObserver) {
-  const watcher = new ResizeObserver(() => { stripsDirty = true; scheduleRender(); });
-  strips.forEach(strip => watcher.observe(strip.track.parentElement));
-}
-
-// Phone rows: the finger and the page scroll move one shared offset that can never leave the row.
-function moveStrip(strip, x) {
-  strip.x = Math.max(0, Math.min(strip.distance, x));
-  put(strip.track, 'transform', 'translate3d(' + (-strip.x).toFixed(1) + 'px,0,0)');
-}
-document.querySelectorAll('.gal-item img').forEach(img => img.parentElement.style.setProperty('--ratio', img.getAttribute('width') + ' / ' + img.getAttribute('height')));
-strips.forEach(strip => {
-  const row = strip.track.parentElement;
-  let pointer = null, startX = 0, startOffset = 0, lastX = 0, lastTime = 0, speed = 0, dragged = false, glide = 0;
-  row.addEventListener('pointerdown', event => {
-    cancelAnimationFrame(glide);
-    dragged = false;
-    if (!pinned || !phone.matches || !event.isPrimary || event.pointerType === 'mouse' || strip.x === undefined) return;
-    pointer = event.pointerId;
-    startX = lastX = event.clientX;
-    startOffset = strip.x;
-    lastTime = event.timeStamp;
-    speed = 0;
-  });
-  row.addEventListener('pointermove', event => {
-    if (event.pointerId !== pointer) return;
-    if (!dragged) {
-      if (Math.abs(event.clientX - startX) < 6) return;
-      dragged = true;
-      startX = event.clientX;
-      startOffset = strip.x;
-    }
-    const time = Math.max(1, event.timeStamp - lastTime);
-    speed = speed * .4 + (lastX - event.clientX) / time * .6;
-    lastX = event.clientX;
-    lastTime = event.timeStamp;
-    moveStrip(strip, startOffset + startX - event.clientX);
-  });
-  const release = event => {
-    if (event.pointerId !== pointer) return;
-    pointer = null;
-    if (!dragged || event.type === 'pointercancel' || event.timeStamp - lastTime > 90) return;
-    let previous = performance.now();
-    const step = now => {
-      const time = Math.min(40, now - previous);
-      previous = now;
-      const from = strip.x;
-      moveStrip(strip, from + speed * time);
-      speed *= Math.exp(-time / 325);
-      if (Math.abs(speed) > .02 && (time === 0 || strip.x !== from)) glide = requestAnimationFrame(step);
-    };
-    glide = requestAnimationFrame(step);
-  };
-  row.addEventListener('pointerup', release);
-  row.addEventListener('pointercancel', release);
-  // A swipe that ends on a photo must not open it.
-  row.addEventListener('click', event => { if (dragged) { dragged = false; event.preventDefault(); event.stopPropagation(); } }, true);
-});
-
 // Phones: the story glides after the finger instead of jumping with every scroll event.
-let shownRaw = -1;
+let shown = -1;
 let shownAt = 0;
-function followScroll(raw) {
+function followScroll(target) {
   const now = performance.now();
   // First paint, menu links and restored positions land at once.
-  if (!pinned || !phone.matches || shownRaw < 0 || Math.abs(raw - shownRaw) > .08) { shownRaw = raw; shownAt = 0; return raw; }
-  if (shownRaw === raw) { shownAt = 0; return raw; }
+  if (!pinned || !phone.matches || shown < 0 || Math.abs(target - shown) > .077) { shown = target; shownAt = 0; return target; }
+  if (shown === target) { shownAt = 0; return target; }
   const time = shownAt ? Math.min(50, now - shownAt) : 16;
   shownAt = now;
-  shownRaw += (raw - shownRaw) * (1 - Math.exp(-time / 70));
-  if (Math.abs(raw - shownRaw) * scrollRange < .5) shownRaw = raw;
+  shown += (target - shown) * (1 - Math.exp(-time / 70));
+  if (Math.abs(target - shown) < .0003) shown = target;
   else scheduleRender();
-  return shownRaw;
+  return shown;
+}
+
+// For her / for him: the steps open one after another by the clock, so a fast swipe cannot open them all at once.
+const STEP_TIME = 480;
+let duoPlaying = false;
+let duoTimers = [];
+function playDuo(on) {
+  if (on === duoPlaying) return;
+  duoPlaying = on;
+  duoTimers.forEach(clearTimeout);
+  duoTimers = [];
+  const all = [...herSteps.map((step, n) => [step, 'is-in', n * STEP_TIME]), [himNote, 'is-on', 0],
+    ...himWords.map((word, n) => [word, 'is-on', 150 + n / himWords.length * STEP_TIME * herSteps.length])];
+  all.forEach(([element, name, wait]) => {
+    if (!on) element.classList.remove(name);
+    else if (reducedMotion.matches) element.classList.add(name);
+    else duoTimers.push(setTimeout(() => element.classList.add(name), wait));
+  });
 }
 
 let heroTurn = '';
-const heroMoving = scenes[0].querySelectorAll('.hero-role, .poster-title, .art img, .hero-paper');
+const heroMoving = scenes[0].querySelectorAll('.poster-title, .art img, .hero-paper');
 function renderStory() {
   scheduled = false;
-  if (pinned && stripsDirty) measureStrips();
-  const length = pinned ? scrollRange : Math.max(1, story.offsetHeight - innerHeight);
-  const raw = followScroll(clamp(-story.getBoundingClientRect().top / length));
-  const progress = pinned ? warp(raw) : raw;
+  const progress = followScroll(readProgress());
   if (deferredImages.length) wakeImages(pinned ? progress : 1);
   updateScrollColors(progress);
   const turn = String(pinned ? +ease(range(progress, .025, .12)).toFixed(4) : 0);
   if (turn !== heroTurn) { heroTurn = turn; heroMoving.forEach(element => element.style.setProperty('--hero-turn', turn)); }
   if (!pinned) return;
-  if (!spritesAsked && progress >= .2) loadSprites();
+  if (!spritesAsked && progress >= .5) loadSprites();
   lastProgress = progress;
-  // Each sheet covers the outgoing photograph, then reveals the next chapter.
-  const paperWindow = paperTransitions.find(([from, to]) => progress >= from && progress <= to);
-  if (paperWindow) {
-    const turn = ease(range(progress, paperWindow[0], paperWindow[1]));
-    const lift = -110 + turn * 220;
-    put(chapterPaper, 'visibility', 'visible');
-    put(chapterPaper, 'transform', 'translateX(' + lift.toFixed(2) + '%) rotate(' + (-4 + turn * 8).toFixed(3) + 'deg)');
-    const title = paperTitles[paperTransitions.indexOf(paperWindow)];
-    if (paperChapter.textContent !== title) paperChapter.textContent = title;
-    put(paperChapter, 'opacity', +Math.sin(turn * Math.PI).toFixed(4));
-  } else {
-    put(chapterPaper, 'visibility', 'hidden');
-  }
   let current = 0;
 
   scenes.forEach((scene, index) => {
     const start = starts[index];
-    const end = scene.id === 'live' ? .79 : (starts[index + 1] ?? 1.1);
+    const end = scene.id === 'duo' ? .79 : (starts[index + 1] ?? 1.1);
     const arriving = index === 0 ? 1 : ease(range(progress, start - .022, start + .022));
     const leaving = ease(range(progress, end - .022, end + .022));
     const opacity = arriving * (1 - leaving);
@@ -327,12 +240,13 @@ function renderStory() {
       return;
     }
     setInert(scene, opacity < .5);
+    if (progress >= start) current = index;
+    if (scene.id === 'duo') return;
 
     const formats = scene.id === 'formats';
     const textStart = formats ? .80 : start;
     const textIn = index === 0 ? 1 : ease(range(progress, textStart + .003, textStart + .023));
-    const copyEnd = scene.id === 'live' ? (phone.matches ? .562 : .54) : end;
-    const textOut = ease(range(progress, copyEnd - .023, copyEnd - .003));
+    const textOut = ease(range(progress, end - .023, end - .003));
     const copy = scene.querySelector('.copy');
     const textOpacity = textIn * (1 - textOut);
     put(copy, 'opacity', +textOpacity.toFixed(4));
@@ -343,27 +257,11 @@ function renderStory() {
     const artIn = formats ? ease(range(progress, .78, .82)) : arriving;
     put(art, 'translate', ((1 - artIn) * 5 - leaving * 5).toFixed(3) + 'vw ' + ((1 - artIn) * 15).toFixed(2) + 'px');
     put(art, 'scale', +(1 + leaving * .025).toFixed(5));
-    const artOpacity = scene.id === 'live' ? artIn * (1 - ease(phone.matches ? range(progress, .54, .565) : range(progress, .52, .555))) : artIn;
-    put(art, 'opacity', +artOpacity.toFixed(4));
-    setInert(art, artOpacity < .5);
+    put(art, 'opacity', +artIn.toFixed(4));
+    setInert(art, artIn < .5);
     if (formats) {
       put(art, 'clip-path', 'inset(0 ' + ((1 - artIn) * 100).toFixed(2) + '% 0 0)');
     }
-    if (progress >= start) current = index;
-  });
-
-  // Photo and video strips travel sideways while their chapter is pinned.
-  strips.forEach(strip => {
-    const travel = strip.distance * ease(range(progress, strip.from, strip.to));
-    if (!phone.matches) {
-      put(strip.track, 'transform', 'translate3d(' + (-travel).toFixed(1) + 'px,0,0)');
-      return;
-    }
-    // On phones the page scroll only nudges the row on from wherever the finger left it.
-    if (strip.travel === undefined) { strip.travel = travel; moveStrip(strip, travel); return; }
-    const shift = travel - strip.travel;
-    strip.travel = travel;
-    if (Math.abs(shift) > .01) moveStrip(strip, strip.x + shift);
   });
 
   // Arrival, a fixed stop for the message, then the carriage lifts and the two columns unfold under it.
@@ -383,12 +281,8 @@ function renderStory() {
   const duoOpacity = duoLift * (1 - ease(range(progress, .752, .768)));
   setLayer(duoPanel, duoOpacity);
   setInert(duoPanel, duoOpacity < .5);
-  herSteps.forEach((step, n) => step.classList.toggle('is-in', progress >= .668 + n * .009));
-  if (phone.matches) {
-    // Same stretch of scroll as her seven steps: the frame with the first one, the last word with the last one.
-    himNote.classList.toggle('is-on', progress >= .668);
-    himWords.forEach((word, n) => word.classList.toggle('is-on', progress >= .670 + n / himWords.length * .054));
-  }
+  if (progress >= .655 && duoOpacity > 0) playDuo(true);
+  else if (duoOpacity === 0) playDuo(false);
   const phase = progress < .59 ? 'arrival' : progress < .72 ? 'message' : progress < .755 ? 'wave' : 'departure';
   if (carriage.dataset.phase !== phase) carriage.dataset.phase = phase;
   if (spritesReady) {
@@ -408,7 +302,6 @@ function renderStory() {
   setLayer(carriage, rideIn * (1 - rideOut),
     'translateX(calc(-50% + var(--carriage-stop-x) * ' + (1 - duoLift).toFixed(3) + ' + ' + ((1 - rideIn) * 70 - rideOut * 115).toFixed(3) + 'vw)) translateY(calc(var(--duo-y) * ' + duoLift.toFixed(3) + ')) scale(calc(1 - var(--duo-s) * ' + duoLift.toFixed(3) + '))');
 
-  put(progressBar, 'transform', 'scaleX(' + (progress / STORY_END).toFixed(4) + ')');
   const hintOpacity = 1 - range(progress, .01, .06);
   put(scrollHint, 'opacity', +hintOpacity.toFixed(3));
   // A hidden hint must not keep repainting its pulse animation.
@@ -416,14 +309,32 @@ function renderStory() {
 
   if (activeIndex !== current) {
     activeIndex = current;
-    sceneLabel.textContent = scenes[current].dataset.label;
-    previous.setAttribute('aria-disabled', String(current === 0));
-    next.setAttribute('aria-disabled', String(current === scenes.length - 1));
-    document.querySelectorAll('.desktop-nav a, .mobile-menu a').forEach(link => {
-      if (link.hash === '#' + scenes[current].id) link.setAttribute('aria-current', 'location');
-      else link.removeAttribute('aria-current');
-    });
+    markNav();
   }
+}
+
+// The menu marks the chapter on screen; the ordinary sections report themselves.
+let sectionHash = '';
+function markNav() {
+  const hash = sectionHash || (scenes[activeIndex] ? '#' + scenes[activeIndex].id : '');
+  document.querySelectorAll('.desktop-nav a').forEach(link => {
+    if (link.hash === hash) link.setAttribute('aria-current', 'location');
+    else link.removeAttribute('aria-current');
+  });
+}
+if ('IntersectionObserver' in window) {
+  const watcher = new IntersectionObserver(entries => {
+    entries.forEach(({target, isIntersecting}) => {
+      if (isIntersecting) sectionHash = '#' + target.id;
+      else if (sectionHash === '#' + target.id) sectionHash = '';
+    });
+    markNav();
+  }, {rootMargin: '-50% 0px -50% 0px'});
+  ['gallery', 'live', 'reviews', 'contacts'].forEach(id => watcher.observe(document.getElementById(id)));
+  const early = new IntersectionObserver(entries => {
+    if (entries.some(entry => entry.isIntersecting) && !spritesAsked) { early.disconnect(); if (pinned) loadSprites(); }
+  }, {rootMargin: '50% 0px'});
+  early.observe(document.getElementById('live'));
 }
 
 function scheduleRender() {
@@ -436,6 +347,9 @@ function scheduleRender() {
 let lastWidth = innerWidth;
 let lastHeight = innerHeight;
 
+function measureParts() {
+  parts.forEach(part => { part.range = Math.max(1, part.element.offsetHeight - (pinned ? part.stage.offsetHeight : innerHeight)); });
+}
 function resizeStory(event) {
   const isResizeEvent = event && event.type === 'resize';
   const widthChanged = innerWidth !== lastWidth;
@@ -443,30 +357,30 @@ function resizeStory(event) {
   lastWidth = innerWidth;
   lastHeight = innerHeight;
 
-  stripsDirty = true;
   if (isResizeEvent && !widthChanged && heightDelta < 160) {
-    scrollRange = Math.max(1, story.offsetHeight - stage.offsetHeight);
+    measureParts();
     renderStory();
     return;
   }
 
-  shownRaw = -1;
-  strips.forEach(strip => { strip.travel = strip.x = undefined; strip.track.parentElement.scrollLeft = 0; });
+  shown = -1;
   const wasPinned = pinned;
+  const inStory = storyOnScreen();
   const savedProgress = lastProgress;
   pinned = !reducedMotion.matches && innerHeight >= 620;
-  story.classList.toggle('is-pinned', pinned);
-  story.style.removeProperty('height');
-  if (pinned) {
-    story.style.height = story.offsetHeight + 'px';
-  }
-  scrollRange = Math.max(1, story.offsetHeight - stage.offsetHeight);
+  parts.forEach(({element}) => {
+    element.classList.toggle('is-pinned', pinned);
+    element.style.removeProperty('height');
+    if (pinned) element.style.height = element.offsetHeight + 'px';
+  });
+  measureParts();
   if (!pinned) {
     carriage.classList.remove('is-riding');
     scenes.forEach(scene => {
       scene.style.removeProperty('opacity');
       scene.style.removeProperty('visibility');
       scene.inert = false;
+      if (scene.id === 'duo') return;
       const copy = scene.querySelector('.copy');
       copy.inert = false;
       copy.style.removeProperty('opacity');
@@ -481,15 +395,11 @@ function resizeStory(event) {
     duoPanel.style.removeProperty('opacity');
     duoPanel.style.removeProperty('visibility');
     duoPanel.inert = false;
-    herSteps.forEach(step => step.classList.add('is-in'));
-    strips.forEach(({track}) => track.style.removeProperty('transform'));
     styleCache = new WeakMap();
     renderStory();
     return;
   }
-  if (wasPinned) {
-    scrollTo({top: scrollY + story.getBoundingClientRect().top + unwarp(savedProgress) * scrollRange, behavior: 'instant'});
-  }
+  if (wasPinned && inStory) scrollTo({top: scrollFor(savedProgress), behavior: 'instant'});
   renderStory();
 }
 
@@ -510,23 +420,18 @@ function animateScroll(target, duration = 1800) {
 
 // One flick of the wheel or a swipe moves the story to the next scene.
 function storyOnScreen() {
-  const box = story.getBoundingClientRect();
+  const box = currentPart().element.getBoundingClientRect();
   return pinned && box.top <= 2 && box.bottom >= innerHeight - 2;
-}
-function sceneNow() {
-  const progress = warp(clamp(-story.getBoundingClientRect().top / scrollRange));
-  let index = 0;
-  starts.forEach((start, i) => { if (progress >= start) index = i; });
-  return index;
 }
 function stepScene(dir) {
   if (!storyOnScreen() || !document.body || document.querySelector('dialog[open]') || document.getElementById('tarot-intro')) return false;
-  const progress = warp(clamp(-story.getBoundingClientRect().top / scrollRange));
+  const progress = readProgress();
+  const stops = currentPart() === parts[0] ? [0, .145] : [.59, .637, .73, .835];
   let at = 0;
   stops.forEach((stop, i) => { if (progress >= stop - .004) at = i; });
   const target = dir > 0 ? at + 1 : (progress > stops[at] + .01 ? at : at - 1);
   if (target < 0 || target >= stops.length) return false;
-  if (performance.now() >= stepLockUntil) animateScroll(scrollY + story.getBoundingClientRect().top + unwarp(stops[target]) * scrollRange, 1300);
+  if (performance.now() >= stepLockUntil) animateScroll(scrollFor(stops[target]), 1300);
   return true;
 }
 addEventListener('wheel', event => {
@@ -540,7 +445,7 @@ function goToScene(index, behavior = 'smooth') {
     return;
   }
   const position = index === 0 ? 0 : Math.min(.995, starts[index] + (scenes[index].id === 'formats' ? .035 : .025));
-  const top = scrollY + story.getBoundingClientRect().top + unwarp(position) * scrollRange;
+  const top = scrollFor(position);
   if (behavior === 'smooth') animateScroll(top);
   else scrollTo({top, behavior});
 }
@@ -631,11 +536,14 @@ resizeStory();
 // (over twice too long, with an empty tail). Measure again whenever the styles arrive.
 function recheckStory() {
   if (!pinned) return;
-  const frozen = story.style.height;
-  story.style.removeProperty('height');
-  const natural = story.offsetHeight;
-  story.style.height = frozen;
-  if (Math.abs(natural - parseFloat(frozen)) > natural * .1) resizeStory();
+  const wrong = parts.some(({element}) => {
+    const frozen = element.style.height;
+    element.style.removeProperty('height');
+    const natural = element.offsetHeight;
+    element.style.height = frozen;
+    return Math.abs(natural - parseFloat(frozen)) > natural * .1;
+  });
+  if (wrong) resizeStory();
 }
 document.querySelectorAll('link[rel="stylesheet"]').forEach(link => link.addEventListener('load', recheckStory));
 document.addEventListener('DOMContentLoaded', recheckStory);
@@ -877,24 +785,18 @@ if (photoDialog) {
   }, {passive: true});
   photoDialog.addEventListener('click', () => { if (swiped) swiped = false; else photoDialog.close(); });
 
-  const allPhotos = document.getElementById('all-photos');
-  const grid = allPhotos.querySelector('.all-photos-grid');
-  document.querySelectorAll('[data-all-photos]').forEach(button => button.addEventListener('click', () => {
-    if (!grid.children.length) items.forEach((item, index) => {
-      const cell = document.createElement('button');
-      const source = item.querySelector('img');
-      const image = new Image();
-      cell.type = 'button';
-      image.loading = 'lazy'; image.decoding = 'async'; image.alt = source.alt; image.width = 667; image.height = 1000;
-      cell.append(image);
-      grid.append(cell);
-      image.src = source.dataset.srcM;
-      cell.addEventListener('click', () => { show(index); photoDialog.showModal(); });
-    });
-    allPhotos.showModal();
-  }));
-  allPhotos.querySelector('.photo-close').addEventListener('click', () => allPhotos.close());
 }
+
+// Feeds show the best few; the button opens the rest below and folds them back without losing the place.
+document.querySelectorAll('.feed-more').forEach(button => button.addEventListener('click', () => {
+  const feed = button.closest('.feed');
+  const open = feed.classList.toggle('is-open');
+  button.textContent = open ? 'Свернуть' : 'Раскрыть';
+  button.setAttribute('aria-expanded', String(open));
+  if (open) return;
+  const last = feed.querySelector('.is-more').previousElementSibling.getBoundingClientRect();
+  if (last.bottom < innerHeight * .75) scrollBy({top: last.bottom - innerHeight * .75, behavior: 'instant'});
+}));
 
 const videoDialog = document.getElementById('video-dialog');
 if (videoDialog) {
@@ -927,8 +829,9 @@ document.querySelectorAll('.rev').forEach(card => {
 
 /* Mobile only: keep scene photos below their text on short screens (iPhone Safari bars) */
 function fitSceneArt() {
-  const stage = document.querySelector('.is-pinned .stage');
-  if (!stage) return;
+  document.querySelectorAll('.is-pinned .stage').forEach(fitStageArt);
+}
+function fitStageArt(stage) {
   const mobile = innerWidth <= 760;
   const stageH = stage.clientHeight;
   stage.querySelectorAll('.scene').forEach((scene) => {
@@ -936,13 +839,13 @@ function fitSceneArt() {
     const art = scene.querySelector('.art');
     if (!copy || !art) return;
     art.style.top = ''; art.style.height = '';
-    if (scene.classList.contains('hero') || scene.querySelector('.strip')) return;
+    if (scene.classList.contains('hero') ) return;
     if (!mobile) return;
     const cs = getComputedStyle(art);
     const wantTop = parseFloat(cs.top);
     const wantH = parseFloat(cs.height);
     const copyBottom = copy.offsetTop + copy.offsetHeight;
-    const limit = stageH - 77 - 12;
+    const limit = stageH - 28;
     const minTop = copyBottom + 14;
     if (wantTop >= minTop && wantTop + wantH <= limit) return;
     const top = Math.max(wantTop, minTop);
@@ -986,13 +889,8 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitSceneAr
 // Outside the pinned story (short screens, reduced motion) both chains simply appear.
 if ('IntersectionObserver' in window) {
   new IntersectionObserver(entries => entries.forEach(entry => {
-    if (entry.isIntersecting && !pinned) herSteps.forEach(step => step.classList.add('is-in'));
+    if (!pinned && entry.isIntersecting) playDuo(true);
   })).observe(duoPanel);
 }
 
-// The phone dock steps aside where the contacts section shows its own button.
-const dock = document.getElementById('dock');
-if (dock && 'IntersectionObserver' in window) {
-  new IntersectionObserver(entries => entries.forEach(entry => dock.classList.toggle('is-away', entry.isIntersecting)), {rootMargin: '0px 0px -25% 0px'})
-    .observe(document.getElementById('contacts'));
-}
+
