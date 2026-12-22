@@ -193,3 +193,5 @@
   .story:not(.is-pinned) .side-him .gift-box { transition: right .5s ease; }
   .story:not(.is-pinned) .side-him .gift:not(.is-open) .gift-box { right: 17%; }
 }
+/* The video window is exactly as wide as its video, so an upright video stands in the middle of the screen. */
+#video-dialog { width: fit-content; max-width: none; max-height: none; margin: auto; }
