@@ -516,9 +516,9 @@ dialog::backdrop { background: var(--backdrop); backdrop-filter: blur(7px); }
   .rev-grid { display: flex; align-items: flex-start; gap: 12px; margin: 0 -16px; padding: 0 16px 6px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding: 0 16px; scrollbar-width: none; }
   .rev-grid::-webkit-scrollbar { display: none; }
   .rev { flex: none; width: 82%; margin: 0; padding: 20px; scroll-snap-align: start; }
-  .rev-quote { display: block; margin: 0; min-height: 5.4em; font: 400 23px/1.28 var(--serif); letter-spacing: -.02em; }
-  .rev-text { display: none; margin-top: 16px; }
-  .rev.is-open .rev-quote { min-height: 0; }
+  .rev-quote { display: block; margin: 0; min-height: 5.4em; font: 400 16px/1.55 var(--sans); }
+  .rev-text { display: none; }
+  .rev.is-open .rev-quote { display: none; }
   .rev-more { min-height: 44px; margin-top: 2px; }
   .rev-all { margin-top: 18px; }
 }
