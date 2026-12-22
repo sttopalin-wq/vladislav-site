@@ -676,3 +676,9 @@ dialog::backdrop { background: var(--backdrop); backdrop-filter: blur(7px); }
   .visit-links { margin-top: 14px; padding-top: 10px; gap: 0 12px; }
   .visit-links a { font-size: 16px; }
 }
+/* For him, level with her column: the car starts by her first step, the note ends with her last one */
+@media (max-width: 760px) {
+  .is-pinned .side-him .gift-stage { height: 25vw; margin: var(--him-gap, 0px) 0; }
+  .is-pinned .side-him .gift.is-open .gift-box { bottom: 4vw; }
+  .is-pinned .him-note { margin-top: 0; margin-bottom: 0; line-height: var(--him-line, 1.33); }
+}

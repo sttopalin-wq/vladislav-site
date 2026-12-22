@@ -785,11 +785,21 @@ function fitDuo() {
   const floor = duoPanel.clientTop + duoPanel.clientHeight;
   const bottomOf = element => { let y = element.offsetHeight; for (let e = element; e && e !== duoPanel; e = e.offsetParent) y += e.offsetTop; return y; };
   const lastStep = herSteps[herSteps.length - 1];
-  [['--her', lastStep, 17], ['--him', note, 17]].forEach(([name, element, largest]) => {
+  duoPanel.style.setProperty('--him-gap', '0px');
+  duoPanel.style.setProperty('--him-line', 1.33);
+  // Her steps fill the height; his column then ends exactly level with her last step.
+  [['--her', lastStep, 17, () => floor], ['--him', note, 18, () => bottomOf(lastStep)]].forEach(([name, element, largest, limit]) => {
     let size = largest;
     do duoPanel.style.setProperty(name, size + 'px');
-    while (bottomOf(element) > floor && (size -= .25) >= 11);
+    while (bottomOf(element) > limit() && (size -= .25) >= 11);
   });
+  // Spare height opens up the lines of his note first; what is left goes equally above and below the car.
+  const level = bottomOf(lastStep);
+  let line = 1.6;
+  do duoPanel.style.setProperty('--him-line', line.toFixed(2));
+  while (bottomOf(note) > level && (line -= .03) >= 1.33);
+  if (bottomOf(note) > level) duoPanel.style.setProperty('--him-line', 1.33);
+  duoPanel.style.setProperty('--him-gap', Math.max(0, bottomOf(lastStep) - bottomOf(note)) / 2 + 'px');
   note.hidden = wasHidden;
 }
 fitDuo();
