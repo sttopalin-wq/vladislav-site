@@ -772,15 +772,53 @@ const videoDialog = document.getElementById('video-dialog');
 if (videoDialog) {
   const frame = videoDialog.querySelector('iframe');
   const box = videoDialog.querySelector('.video-frame');
-  document.querySelectorAll('[data-video]').forEach(tile => tile.addEventListener('click', event => {
-    event.preventDefault();
+  const cover = videoDialog.querySelector('.video-cover');
+  const coverImage = cover.querySelector('img');
+  const [goOn, again, next] = ['resume', 'again', 'next'].map(name => cover.querySelector('[data-video-' + name + ']'));
+  const tiles = [...document.querySelectorAll('[data-video]')];
+  let current = 0;
+  let pauseTimer = 0;
+  // On a pause and at the end VK offers other people's videos. The page puts its own screen over them.
+  const hideCover = () => { clearTimeout(pauseTimer); cover.hidden = true; };
+  const showCover = ended => {
+    clearTimeout(pauseTimer);
+    if (!videoDialog.open) return;
+    if (ended && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    goOn.hidden = ended;
+    again.hidden = next.hidden = !ended;
+    cover.hidden = false;
+    (ended ? next : goOn).focus({preventScroll: true});
+  };
+  const play = index => {
+    current = (index + tiles.length) % tiles.length;
+    const tile = tiles[current];
+    hideCover();
     box.classList.toggle('is-tall', tile.dataset.ratio === 'tall');
     frame.title = tile.querySelector('img').alt;
-    frame.src = 'https://vk.com/video_ext.php?oid=61488431&id=' + tile.dataset.video + '&hd=2&autoplay=1' + (tile.dataset.extra || '');
+    coverImage.src = tile.querySelector('img').currentSrc || tile.querySelector('img').src;
+    // replace() keeps the browser's Back button for the page itself
+    const url = 'https://vk.com/video_ext.php?oid=61488431&id=' + tile.dataset.video + '&hd=2&autoplay=1&js_api=1' + (tile.dataset.extra || '');
+    frame.contentWindow.location.replace(url);
+  };
+  tiles.forEach((tile, index) => tile.addEventListener('click', event => {
+    event.preventDefault();
     videoDialog.showModal();
+    play(index);
   }));
-  const stopVideo = () => { frame.src = 'about:blank'; };
-  videoDialog.addEventListener('close', stopVideo);
+  addEventListener('message', event => {
+    if (event.source !== frame.contentWindow || !/^https:\/\/([\w-]+\.)?vk(video)?\.(com|ru)$/.test(event.origin)) return;
+    let data = event.data;
+    if (typeof data === 'string') { try { data = JSON.parse(data); } catch { return; } }
+    const name = data && data.event;
+    if (name === 'ended') showCover(true);
+    // A short wait: moving along the timeline also pauses the player for a moment.
+    else if (name === 'paused' && cover.hidden && !document.fullscreenElement) { clearTimeout(pauseTimer); pauseTimer = setTimeout(() => showCover(false), 350); }
+    else if (name === 'started' || name === 'resumed') hideCover();
+  });
+  goOn.addEventListener('click', () => { hideCover(); frame.contentWindow.postMessage({method: 'play'}, '*'); });
+  again.addEventListener('click', () => play(current));
+  next.addEventListener('click', () => play(current + 1));
+  videoDialog.addEventListener('close', () => { hideCover(); frame.contentWindow.location.replace('about:blank'); });
   videoDialog.addEventListener('click', event => { if (event.target === videoDialog) videoDialog.close(); });
   videoDialog.querySelector('.photo-close').addEventListener('click', () => videoDialog.close());
 }

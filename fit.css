@@ -195,3 +195,18 @@
 }
 /* The video window is exactly as wide as its video, so an upright video stands in the middle of the screen. */
 #video-dialog { width: fit-content; max-width: none; max-height: none; margin: auto; }
+
+/* The opening words are one voice: the small line above speaks in the same face as the heading and the invitation. */
+.tarot-copy .eyebrow { margin: 0 0 12px; font: 400 clamp(17px, 1.55vw, 24px)/1.25 var(--serif); letter-spacing: -.01em; }
+@media (max-width: 760px) { .tarot-copy .eyebrow { margin-bottom: 8px; } }
+@media (max-height: 520px) and (orientation: landscape) { .tarot-copy .eyebrow { margin-bottom: 6px; font-size: clamp(13px, 1.9vw, 17px); } }
+@media (min-width: 2000px) and (min-height: 1000px) { .tarot-copy .eyebrow { font-size: calc(var(--u) * 1.4); } }
+
+/* Pause and end of a video: his own picture and buttons in place of VK's suggestions. */
+.video-frame { position: relative; }
+.video-cover { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; background: #150f19; }
+.video-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .38; }
+.video-cover-buttons { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 12px; padding: 12px; }
+.video-cover .button.outline { background: #150f19b3; }
+.video-cover .button { min-width: 0; padding: 10px 16px; line-height: 1.25; }
+@media (max-height: 420px) { .video-cover-buttons { gap: 8px; padding: 4px; } .video-cover .button { min-height: 40px; padding: 6px 8px; font-size: 12px; } }
