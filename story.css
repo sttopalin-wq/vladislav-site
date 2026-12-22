@@ -663,7 +663,6 @@ dialog .direct-telegram { margin: 22px 0 0 14px; }
   .about .facts + .sec-title.sec-title { margin-top: 22px; }
   .facts li, .format-list li, .feed > p { font-size: 16px; line-height: 1.4; }
   .facts li { margin-bottom: 7px; }
-  .story-open.is-pinned { height: 423vh; }
   .story-close.is-pinned { height: 594vh; }
   .is-pinned .about .copy { top: 72px; }
   .is-pinned .duo-panel.duo-panel { bottom: 26px; }
@@ -677,4 +676,26 @@ dialog .direct-telegram { margin: 22px 0 0 14px; }
   .facts li { margin-bottom: 5px; }
   .about .facts + .sec-title.sec-title { margin-top: 14px; }
   .is-pinned .about h2.sec-title { margin-bottom: 9px; font-size: 20px; }
+}
+
+/* ===== Phones: «Обо мне» is an ordinary section, a large photo first, then the facts in three groups ===== */
+@media (max-width: 760px) {
+  .story-open.is-pinned { height: auto; }
+  .story-open.is-pinned .stage { position: relative; height: auto; overflow: clip; }
+  .story-open.is-pinned .scene { position: relative; inset: auto; visibility: visible; pointer-events: auto; will-change: auto; }
+  .story-open.is-pinned .hero { height: 100svh; }
+  .story-open.is-pinned .scroll-hint { top: calc(100svh - 62px); bottom: auto; }
+  .story-open .scene.about { display: flex; flex-direction: column; gap: 28px; align-items: stretch; min-height: 0; padding: 64px 14px 20px; scroll-margin-top: 0; }
+  .story-open .scene.about .art { order: -1; display: block; position: relative; inset: auto; width: 100%; height: auto; aspect-ratio: 4 / 5; margin: 0; rotate: none; transform: none; clip-path: none; border-radius: 3px; box-shadow: none; }
+  .story-open .scene.about .art img { transform: none; object-position: 50% 30%; }
+  .story-open .scene.about .copy { position: relative; left: auto; top: auto; width: auto; padding: 0 6px; }
+  .story-open .about .facts { display: flex; flex-direction: column; max-width: none; }
+  .story-open .about .facts li { margin: 0 0 8px; font-size: 17px; line-height: 1.42; }
+  .story-open .about h2.sec-title { margin-bottom: 14px; font-size: 22px; }
+  /* who he is, what he has done, how he treats the event */
+  .about .facts:first-of-type li:nth-child(n+4) { order: 1; }
+  .about .facts:first-of-type li:nth-child(n+6) { order: 3; }
+  .about .facts:first-of-type li:nth-child(8) { order: 2; }
+  .story-open .about .facts:first-of-type li:nth-child(4), .story-open .about .facts:first-of-type li:nth-child(6) { margin-top: 18px; }
+  .story-open .about .facts + .sec-title.sec-title { margin-top: 28px; padding-top: 28px; border-top: 1px solid var(--line); }
 }
