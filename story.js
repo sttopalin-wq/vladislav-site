@@ -235,7 +235,15 @@ function renderStory() {
   updateScrollColors(progress);
   const turn = String(pinned ? +ease(phone.matches ? range(progress, .002, .105) : range(progress, .025, .12)).toFixed(4) : 0);
   if (turn !== heroTurn) { heroTurn = turn; heroMoving.forEach(element => element.style.setProperty('--hero-turn', turn)); }
-  if (!pinned) return;
+  notePlace(progress);
+  if (!pinned) {
+    // Without the pinned stage the menu follows the ordinary scroll.
+    let here = 0;
+    scenes.forEach((scene, index) => { if (scene.getBoundingClientRect().top < innerHeight / 2) here = index; });
+    if (carriageCaption.getBoundingClientRect().top < innerHeight / 2) here = Math.max(here, 2);
+    if (activeIndex !== here) { activeIndex = here; markNav(); }
+    return;
+  }
   if (!spritesAsked && progress >= .5) loadSprites();
   lastProgress = progress;
   let current = 0;
@@ -349,9 +357,45 @@ if ('IntersectionObserver' in window) {
   }, {rootMargin: '-50% 0px -50% 0px'});
   ['gallery', 'live', 'reviews', 'contacts'].forEach(id => watcher.observe(document.getElementById(id)));
   const early = new IntersectionObserver(entries => {
-    if (entries.some(entry => entry.isIntersecting) && !spritesAsked) { early.disconnect(); if (pinned) loadSprites(); }
+    if (entries.some(entry => entry.isIntersecting) && !spritesAsked) { early.disconnect(); loadSprites(); }
   }, {rootMargin: '50% 0px'});
   early.observe(document.getElementById('live'));
+}
+
+// Turning a phone or a tablet changes every height on the page, so the guest's place is remembered by section, not by pixels.
+let place = null;
+let turnFrom = null;
+let turnedAt = -1e4;
+const landmarks = {top: scenes[0], about: scenes[1], gallery: document.getElementById('gallery'), live: document.getElementById('live'), ride: carriageCaption, duo: duoPanel, formats: document.getElementById('formats'), reviews: document.getElementById('reviews'), contacts: document.getElementById('contacts')};
+const pinnedStops = {top: 0, about: .145, ride: .637, duo: .73, formats: .835};
+function heldByStage(name) {
+  if (!pinned || !(name in pinnedStops)) return false;
+  return !(phone.matches && (name === 'top' || name === 'about'));
+}
+function notePlace(progress) {
+  if (innerWidth !== lastWidth) return;
+  const line = innerHeight * .4;
+  if (pinned) {
+    const part = parts.find(({element}) => { const box = element.getBoundingClientRect(); return box.top <= line && box.bottom > line; });
+    if (part && !(part === parts[0] && phone.matches)) {
+      place = {name: part === parts[0] ? (progress < .1 ? 'top' : 'about') : progress < .65 ? 'ride' : progress < .78 ? 'duo' : 'formats', share: 0};
+      return;
+    }
+  }
+  let found = null;
+  for (const name in landmarks) {
+    if (heldByStage(name)) continue;
+    const box = landmarks[name].getBoundingClientRect();
+    if (box.top <= line) found = {name, share: (line - box.top) / Math.max(1, box.height)};
+  }
+  place = found;
+}
+function returnToPlace(saved) {
+  if (!saved || (saved.name === 'top' && scrollY < 5)) return;
+  if (heldByStage(saved.name)) { scrollTo({top: scrollFor(pinnedStops[saved.name]), behavior: 'instant'}); return; }
+  const box = landmarks[saved.name].getBoundingClientRect();
+  const lead = saved.share ? innerHeight * .4 - saved.share * box.height : 60;
+  scrollTo({top: scrollY + box.top - lead, behavior: 'instant'});
 }
 
 function scheduleRender() {
@@ -386,6 +430,10 @@ function resizeStory(event) {
   const wasPinned = pinned;
   const inStory = storyOnScreen();
   const savedProgress = lastProgress;
+  // One turn of the device can arrive as two events (the new width, then the new breakpoint): both return to the same place.
+  if (widthChanged) { turnFrom = place; turnedAt = performance.now(); }
+  const turning = performance.now() - turnedAt < 700;
+  const savedPlace = turning ? turnFrom : place;
   pinned = !reducedMotion.matches && innerHeight >= 620;
   parts.forEach(({element}) => {
     element.classList.toggle('is-pinned', pinned);
@@ -417,14 +465,20 @@ function resizeStory(event) {
   }
   if (!pinned) {
     carriage.classList.remove('is-riding');
+    [carriage, carriageCaption].forEach(element => ['opacity', 'visibility', 'transform'].forEach(name => element.style.removeProperty(name)));
+    captionText.textContent = carriageMessage;
+    typedCharacters = -1;
     duoPanel.style.removeProperty('opacity');
     duoPanel.style.removeProperty('visibility');
     duoPanel.inert = false;
     styleCache = new WeakMap();
+    if (wasPinned) playDuo(true);
+    returnToPlace(savedPlace);
     renderStory();
     return;
   }
-  if (wasPinned && inStory) scrollTo({top: scrollFor(savedProgress), behavior: 'instant'});
+  if (wasPinned && inStory && (widthChanged || !turning)) scrollTo({top: scrollFor(savedProgress), behavior: 'instant'});
+  else returnToPlace(savedPlace);
   renderStory();
 }
 
@@ -495,13 +549,13 @@ function fitTarotArrow() {
   if (!tarotArrow || !tarotCard) return;
   tarotArrow.style.width = '';
   tarotArrow.style.height = '';
-  if (innerWidth <= 760) {
+  if (phone.matches && innerHeight >= innerWidth) {
     const h = tarotCard.getBoundingClientRect().top - tarotArrow.getBoundingClientRect().top - 14;
     if (h > 30) tarotArrow.style.height = Math.round(Math.min(h, 120)) + 'px';
     return;
   }
   const w = tarotCard.getBoundingClientRect().left - tarotArrow.getBoundingClientRect().left - 18;
-  if (w > 40) tarotArrow.style.width = Math.round(w) + 'px';
+  if (w > 24) tarotArrow.style.width = Math.round(w) + 'px';
 }
 fitTarotArrow();
 addEventListener('resize', fitTarotArrow);
@@ -790,7 +844,7 @@ function fitDuo() {
   duoPanel.style.setProperty('--him-gap', '0px');
   duoPanel.style.setProperty('--him-line', 1.33);
   // Her steps fill the height; his column then ends exactly level with her last step.
-  [['--her', lastStep, 17, () => floor], ['--him', note, 18, () => bottomOf(lastStep)]].forEach(([name, element, largest, limit]) => {
+  [['--her', lastStep, Math.max(17, innerWidth * .029), () => floor], ['--him', note, Math.max(18, innerWidth * .03), () => bottomOf(lastStep)]].forEach(([name, element, largest, limit]) => {
     let size = largest;
     do duoPanel.style.setProperty(name, size + 'px');
     while (bottomOf(element) > limit() && (size -= .25) >= 11);
@@ -811,6 +865,17 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { du
 if (window.ResizeObserver) new ResizeObserver(fitDuo).observe(duoPanel);
 addEventListener('orientationchange', () => setTimeout(fitSceneArt, 300));
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitSceneArt);
+
+// Outside the pinned story the carriage rides in once, when the guest reaches its phrase.
+if (!pinned && !reducedMotion.matches && 'IntersectionObserver' in window) {
+  carriage.classList.add('is-waiting');
+  const ride = new IntersectionObserver(entries => {
+    if (!entries.some(entry => entry.isIntersecting)) return;
+    ride.disconnect();
+    carriage.classList.remove('is-waiting');
+  }, {rootMargin: '0px 0px -25% 0px'});
+  ride.observe(carriageCaption);
+}
 
 // Outside the pinned story (short screens, reduced motion) both chains simply appear.
 if ('IntersectionObserver' in window) {

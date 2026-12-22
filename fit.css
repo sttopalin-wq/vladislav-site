@@ -1,0 +1,195 @@
+/* Fit for every screen: loaded last. Tablets, phones on their side, short windows, very narrow and very large screens. */
+
+/* ===== The opening card ===== */
+/* The card never grows wider than its half of the screen. */
+@media (min-width: 761px) {
+  .tarot-card { height: min(76%, 63vw); top: calc(50% - min(38%, 31.5vw)); }
+  .tarot-copy { width: min(40vw, 760px); }
+}
+/* A phone on its side: words on the left, card on the right, as on a computer. */
+@media (max-width: 760px) and (orientation: landscape) {
+  .tarot-copy { width: 40vw; }
+  .tarot-card { height: min(80%, 60vw); top: calc(50% - min(40%, 30vw)); }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .tarot-copy .eyebrow { margin-bottom: 6px; font-size: 13px; }
+  .tarot-copy h2 { margin: 4px 0 10px; font-size: clamp(20px, 3.9vw, 38px); }
+  .tarot-hint { font-size: clamp(15px, 2.3vw, 22px); }
+}
+
+/* ===== First screen ===== */
+/* Phones and small tablets: the intro always starts under the surname, whatever the proportions. */
+@media (max-width: 760px) {
+  .hero .copy.copy, .is-pinned .hero .copy.copy { top: max(35%, calc(19% + 27.4vw + 12px)); }
+}
+@media (min-width: 540px) and (max-width: 760px) {
+  .hero .copy > .hero-intro.hero-intro, .is-pinned .hero .copy > .hero-intro.hero-intro { font-size: 20px; }
+}
+/* Short screens: the whole first screen fits into one window. */
+@media (max-height: 619px) and (orientation: landscape) {
+  .hero.hero { height: 100vh; height: 100svh; min-height: 300px; padding: 0; }
+  .hero .poster-title.poster-title { left: 8vw; top: 16%; font-size: min(7.8vw, 18vh); line-height: 1.06; }
+  .hero .copy.copy { left: 8vw; top: calc(16% + min(16.6vw, 38.2vh) + 4%); width: 25vw; }
+  .hero .copy > .hero-intro.hero-intro { max-width: none; font-size: clamp(13px, min(1.9vw, 4.4vh), 22px); }
+  .hero .hero-video.hero-video { left: 36vw; top: calc(16% + min(16.6vw, 38.2vh) + 4%); width: min(18vw, 36vh); }
+  .hero .hero-video-label { font-size: 12px; line-height: 1.3; padding-top: 5px; }
+  .hero .hero-video-label > span { font-size: 11px; }
+  .hero .hero-video .video-play { width: 40px; height: 40px; }
+  .hero .art.art { left: 76%; top: 12%; width: 42vw; height: 80%; }
+  .hero-backpaper { left: 60%; top: 17%; width: 31%; height: 67%; }
+}
+/* Tablets held upright: a larger portrait. */
+@media (min-width: 761px) and (max-aspect-ratio: 4/5) {
+  .is-pinned .hero .art { left: 71%; width: 56vw; }
+  .hero .copy.copy, .is-pinned .hero .copy.copy { width: 33vw; }
+}
+
+/* ===== «Обо мне» ===== */
+/* Small tablets and phones on their side: photo beside the facts. */
+@media (min-width: 540px) and (max-width: 760px) {
+  .story-open .scene.about { flex-direction: row; align-items: flex-start; gap: 24px; padding: 70px 24px 30px; }
+  .story-open .scene.about .art { flex: 0 0 42%; width: 42%; }
+  .story-open .scene.about .copy { flex: 1; min-width: 0; padding: 0; }
+}
+@media (min-width: 761px) and (max-height: 619px) {
+  .story:not(.is-pinned) .scene.about { align-items: start; padding-top: 80px; }
+  .story:not(.is-pinned) .about .art { position: sticky; top: 70px; height: 80vh; margin: 0; }
+}
+
+/* ===== The carriage where the story is not pinned (short screens, reduced motion) ===== */
+.story:not(.is-pinned) .carriage-caption { display: block; padding: 60px 8vw 0; color: var(--ink); font: 400 clamp(27px, 3.8vw, 61px)/1.22 var(--serif); letter-spacing: -.035em; text-align: center; text-wrap: balance; }
+.story:not(.is-pinned) .carriage-caption p { display: block; }
+.story:not(.is-pinned) .caption-cursor { display: none; }
+.story:not(.is-pinned) .carriage { --w: min(62vw, 560px, 100vh); display: block; position: relative; width: var(--w); margin: 26px 0 0 calc(50% - var(--w) * .33); pointer-events: none; transition: transform 1.9s cubic-bezier(.16, .7, .2, 1); }
+.story:not(.is-pinned) .carriage.is-waiting { transform: translateX(95vw); }
+.story:not(.is-pinned) .duo-scene { padding-top: 40px; padding-bottom: 40px; }
+.story:not(.is-pinned) .duo-panel { margin-top: 0; }
+@media (max-width: 760px) {
+  .story:not(.is-pinned) .duo-scene { padding-left: 14px; padding-right: 14px; }
+  .story:not(.is-pinned) .side-him .gift-label { white-space: normal; text-wrap: balance; border: 0; font-size: 14px; }
+}
+/* Once the gift is open its invitation has done its job. */
+.story:not(.is-pinned) .side-him .gift.is-open .gift-label { opacity: 0; }
+
+/* ===== For her / for him ===== */
+@media (min-width: 540px) and (max-width: 760px) {
+  .is-pinned .side h3 { font-size: 30px; }
+  .is-pinned .duo-panel { left: 20px; right: 20px; gap: 20px; }
+}
+@media (min-width: 761px) and (max-height: 820px) {
+  .is-pinned .duo-panel { bottom: 34px; }
+  .is-pinned .chain li { margin-bottom: 16px; font-size: 14px; line-height: 1.28; }
+}
+@media (min-width: 1400px) and (min-height: 821px) {
+  .is-pinned .duo-panel { bottom: 50px; }
+  .is-pinned .chain li { font-size: 16px; }
+}
+/* Tablets held upright: the carriage stands clear of the menu, the columns fill the height. */
+@media (min-width: 761px) and (max-aspect-ratio: 4/5) {
+  .is-pinned { --carriage-stop-x: 10vw; --duo-s: .4; --duo-y: calc(74px - 8.3vw - 40vh); }
+  .is-pinned .carriage { width: 62vw; }
+  .is-pinned .carriage-caption { width: 84vw; font-size: 5.6vw; }
+  .is-pinned .duo-panel { top: calc(92px + 24.8vw); bottom: 40px; left: 5vw; right: 5vw; gap: 4vw; }
+  .is-pinned .side h3 { font-size: 3.6vw; }
+  .is-pinned .chain li { width: 84%; margin-bottom: 20px; font-size: clamp(15px, 2vw, 19px); }
+  .is-pinned .chain li:nth-child(even) { margin-left: 16%; }
+  .is-pinned .side-him .gift-stage { height: 25vw; }
+  .is-pinned .side-him .gift-label { font-size: 17px; }
+  .him-note { font-size: clamp(17px, 2.2vw, 21px); }
+}
+
+/* ===== Contacts ===== */
+@media (min-width: 540px) and (max-width: 760px) {
+  .contact-end { display: grid; padding: 56px 24px 50px; }
+  .visit-card { width: auto; margin: 0 -56px 30px 0; padding: 24px 24px 18px; rotate: -2deg; }
+  .visit-name { font-size: clamp(20px, 3.8vw, 27px); }
+  .visit-links { gap: 0 8px; }
+  .visit-links a { gap: 7px; font-size: 14.5px; }
+  .visit-links svg { width: 20px; height: 20px; }
+}
+/* The narrowest phones: nothing on the card is cut. */
+@media (max-width: 345px) {
+  .visit-card { padding: 22px 16px 14px; }
+  .visit-name { font-size: 6vw; }
+  .visit-number { font-size: 19px; }
+  .visit-links { gap: 0 6px; }
+  .visit-links a { gap: 6px; font-size: 13.5px; }
+  .visit-links svg { width: 18px; height: 18px; }
+}
+
+/* ===== Photo and video windows: picture and close button always inside the screen ===== */
+@media (min-width: 761px), (orientation: landscape) {
+  #photo-dialog img { max-height: calc(100vh - 100px); max-height: calc(100dvh - 100px); }
+  #photo-dialog .photo-close, #video-dialog .photo-close { position: fixed; z-index: 3; top: 8px; right: 16px; width: 44px; height: 44px; }
+}
+.video-frame iframe { width: min(92vw, 1000px, calc((100vh - 100px) * 16 / 9)); }
+.video-frame.is-tall iframe { width: min(92vw, calc((100vh - 100px) * 9 / 16)); }
+@media (max-width: 760px) and (orientation: landscape) {
+  #photo-dialog .arrow { position: fixed; top: 50%; bottom: auto; left: 14px; margin-top: -25px; }
+  #photo-dialog .arrow.next { left: auto; right: 14px; }
+}
+
+/* ===== Large monitors: type and pictures grow with the screen instead of getting lost on it ===== */
+@media (min-width: 2000px) and (min-height: 1000px) {
+  :root { --u: min(1vw, 1.9vh); }
+  .desktop-nav a { font-size: calc(var(--u) * .78); }
+  .tarot-copy { width: 44vw; }
+  .tarot-copy h2 { font-size: calc(var(--u) * 3.4); }
+  .tarot-copy .eyebrow { font-size: calc(var(--u) * .8); }
+  .tarot-hint { font-size: calc(var(--u) * 1.6); }
+  .hero .poster-title { font-size: calc(var(--u) * 7.6); }
+  .hero .copy.copy, .is-pinned .hero .copy.copy { top: max(45%, calc(17.5% + var(--u) * 17.2)); }
+  .hero .copy > .hero-intro.hero-intro, .is-pinned .hero .copy > .hero-intro.hero-intro { font-size: calc(var(--u) * 1.3); }
+  .hero .hero-video { width: calc(var(--u) * 18); }
+  .hero-video-label { font-size: calc(var(--u) * .8); }
+  .hero-video-label > span { font-size: calc(var(--u) * .74); }
+  .sec-title.sec-title, .is-pinned .about h2.sec-title.sec-title, .is-pinned .formats h2.sec-title.sec-title, .reviews h2.sec-title.sec-title, .contact-end h2.sec-title.sec-title { font-size: calc(var(--u) * 1.85); }
+  .facts { max-width: 50ch; font-size: calc(var(--u) * .95); }
+  .facts li, .format-list li, .feed > p { font-size: calc(var(--u) * .95); }
+  .is-pinned .carriage-caption { width: 60vw; font-size: calc(var(--u) * 3.6); }
+  .is-pinned .carriage { width: calc(var(--u) * 41); }
+  .side h3 { font-size: calc(var(--u) * 2); }
+  .is-pinned .chain li { padding: .6em 1em .6em 3.4em; margin-bottom: 1.7em; font-size: calc(var(--u) * .92); }
+  .is-pinned .chain li::before { width: 1.8em; height: 1.8em; left: .8em; font-size: .85em; }
+  .is-pinned .chain li:not(:last-child)::after { height: 1.5em; }
+  .side-him .gift-stage { height: calc(var(--u) * 12); }
+  .side-him .gift-box, .side-him .gift-glow { width: calc(var(--u) * 14); }
+  .side-him .gift-car { width: calc(var(--u) * 21); }
+  .side-him .gift { max-width: calc(var(--u) * 32); margin-left: auto; margin-right: auto; }
+  .side-him .gift-label, .him-note { font-size: calc(var(--u) * 1); }
+  .feed > *, .rev-grid { max-width: calc(var(--u) * 62); }
+  .reviews > * { max-width: calc(var(--u) * 74); margin-left: auto; margin-right: auto; }
+  .reviews > .sec-title.sec-title { margin-left: auto; margin-right: auto; }
+  .vid-title { font-size: calc(var(--u) * .8); }
+  .rev-text, .rev-more, .rev-by, .rev-all { font-size: calc(var(--u) * .85); }
+  .button { font-size: calc(var(--u) * .8); }
+  .contact-end { max-width: calc(var(--u) * 62 + 16vw); }
+  .visit-card { padding: calc(var(--u) * 2.2); }
+  .visit-name { font-size: calc(var(--u) * 2); }
+  .visit-number { font-size: calc(var(--u) * 1.2); }
+  .visit-links a { font-size: calc(var(--u) * .95); }
+}
+
+/* ===== Older browsers without the small-viewport unit or overflow: clip ===== */
+@supports not (height: 1svh) {
+  .art { height: 66vh; }
+  @media (max-width: 760px) {
+    .is-pinned { --duo-y: calc(51px - 11.6vw - 40vh); }
+    .story-open.is-pinned .hero { height: 100vh; }
+    .story-open.is-pinned .scene.about { margin-top: 45vh; }
+    .story-open.is-pinned .scroll-hint { top: calc(100vh - 150px); }
+    .tarot-card { height: 52vh; }
+  }
+}
+@supports not (overflow: clip) { body { overflow-x: hidden; } }
+/* Small upright phones (iPhone SE with Safari bars): the first screen is exactly one window high. */
+@media (max-width: 760px) and (max-height: 619px) and (orientation: portrait) {
+  .hero.hero { height: 100vh; height: 100svh; min-height: 500px; padding: 0; }
+}
+.story:not(.is-pinned) .side-him .gift { position: relative; }
+.story:not(.is-pinned) .side-him .gift.is-open .gift-label { position: absolute; left: 0; right: 0; top: 100%; }
+/* The closed gift stands right above its words and moves aside for the car. */
+@media (max-width: 760px) {
+  .story:not(.is-pinned) .side-him .gift-box { transition: right .5s ease; }
+  .story:not(.is-pinned) .side-him .gift:not(.is-open) .gift-box { right: 17%; }
+}
