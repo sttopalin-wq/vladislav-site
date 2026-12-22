@@ -567,10 +567,8 @@ dialog::backdrop { background: var(--backdrop); backdrop-filter: blur(7px); }
   .is-pinned .him-note { margin-top: 8px; padding: .7em .75em; font-size: var(--him, 14px); line-height: 1.33; }
 }
 @media (max-width: 760px) {
-  .side-him .gift, .side-him .gift:disabled { cursor: default; opacity: 1; }
   .is-pinned .side-him .gift-stage { height: 31vw; }
   .is-pinned .side-him .gift.is-open .gift-box { bottom: 5vw; }
-  .side-him .gift .gift-label, .is-pinned .side-him .gift .gift-label, .side-him .gift-glow { display: none; }
   .is-pinned .side-him .gift-car { width: 94%; }
 }
 @media (max-width: 760px) {
@@ -691,4 +689,12 @@ dialog::backdrop { background: var(--backdrop); backdrop-filter: blur(7px); }
   .story-open.is-pinned .scene.about::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: url("img/paper-grain.svg") repeat; background-size: 200px; opacity: .19; }
   .story-open.is-pinned .scene.about { isolation: isolate; }
   .story-open.is-pinned .scroll-hint { z-index: 2; }
+}
+/* Phones: the gift waits closed in the middle of its place; a tap opens it, the car drives in, the note follows */
+@media (max-width: 760px) {
+  .is-pinned .side-him .gift { position: relative; }
+  .is-pinned .side-him .gift-box, .is-pinned .side-him .gift.is-open .gift-box { bottom: 4vw; transition: right .5s ease, bottom .5s ease, width .5s ease; }
+  .is-pinned .side-him .gift:not(.is-open) .gift-box { right: -6%; bottom: -3vw; width: 112%; }
+  .is-pinned .side-him .gift-label { position: absolute; top: 100%; left: 0; right: 0; margin: 0; transition: opacity .3s ease; }
+  .is-pinned .side-him .gift.is-open .gift-label { opacity: 0; }
 }

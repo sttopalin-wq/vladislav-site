@@ -208,14 +208,22 @@ function playDuo(on) {
   if (on === duoPlaying) return;
   duoPlaying = on;
   duoTimers.forEach(clearTimeout);
-  duoTimers = [];
-  const all = [...herSteps.map((step, n) => [step, 'is-in', n * STEP_TIME]), [himNote, 'is-on', 0],
-    ...himWords.map((word, n) => [word, 'is-on', 150 + n / himWords.length * STEP_TIME * herSteps.length])];
-  all.forEach(([element, name, wait]) => {
+  duoTimers = reveal(herSteps.map((step, n) => [step, 'is-in', n * STEP_TIME]), on);
+}
+function reveal(items, on) {
+  const timers = [];
+  items.forEach(([element, name, wait]) => {
     if (!on) element.classList.remove(name);
     else if (reducedMotion.matches) element.classList.add(name);
-    else duoTimers.push(setTimeout(() => element.classList.add(name), wait));
+    else timers.push(setTimeout(() => element.classList.add(name), wait));
   });
+  return timers;
+}
+// Phones: his note writes itself out word by word once the gift has been opened.
+let himTimers = [];
+function playHim(on) {
+  himTimers.forEach(clearTimeout);
+  himTimers = reveal([[himNote, 'is-on', 0], ...himWords.map((word, n) => [word, 'is-on', 150 + n * 110])], on);
 }
 
 let heroTurn = '';
@@ -631,7 +639,7 @@ if (giftButton) {
   let giftTimers = [];
   let giftAnimation = null;
   const later = (fn, ms) => giftTimers.push(setTimeout(fn, ms));
-  const showNote = () => { giftText.hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => giftText.classList.add('is-in'))); };
+  const showNote = () => { giftText.hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => giftText.classList.add('is-in'))); playHim(true); };
   const settle = () => { frame(giftBox, 5); frame(giftCar, 0); giftCar.style.opacity = 1; giftCar.style.transform = 'none'; showNote(); };
   const resetGift = () => {
     giftTimers.forEach(clearTimeout); giftTimers = [];
@@ -639,7 +647,7 @@ if (giftButton) {
     giftButton.classList.remove('is-open', 'is-busy');
     giftButton.setAttribute('aria-expanded', 'false');
     frame(giftBox, 0); giftCar.style.opacity = 0; giftCar.style.transform = '';
-    giftText.classList.remove('is-in'); giftText.hidden = true;
+    giftText.classList.remove('is-in'); giftText.hidden = true; playHim(false);
   };
   giftButton.addEventListener('click', () => {
     if (giftButton.classList.contains('is-busy')) return;
@@ -665,15 +673,7 @@ if (giftButton) {
     later(showNote, 3000);
     later(() => giftButton.classList.remove('is-busy'), 3500);
   });
-  // Phones: nothing to tap. The car already stands by the open gift and the words are there from the start.
-  const placeGift = () => {
-    resetGift();
-    giftButton.disabled = phone.matches;
-    giftButton.removeAttribute('aria-hidden');
-    if (phone.matches) { giftButton.setAttribute('aria-hidden', 'true'); giftButton.classList.add('is-open'); settle(); }
-  };
-  placeGift();
-  if (typeof phone.addEventListener === 'function') phone.addEventListener('change', placeGift);
+  resetGift();
 }
 const photoDialog = document.getElementById('photo-dialog');
 if (photoDialog) {
