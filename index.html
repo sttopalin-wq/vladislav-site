@@ -13,10 +13,10 @@
 <link rel="stylesheet" href="fonts.css?v=27">
 <link rel="preload" href="img/tarot-card.jpg" as="image" fetchpriority="high">
 <link rel="preload" href="img/hero-portrait-cutout-v1.webp" as="image">
-<link rel="stylesheet" href="story.css?v=87">
-<link rel="stylesheet" href="hero.css?v=43">
+<link rel="stylesheet" href="story.css?v=88">
+<link rel="stylesheet" href="hero.css?v=44">
 <script src="site-config.js?v=11" defer></script>
-<script src="story.js?v=87" defer></script>
+<script src="story.js?v=88" defer></script>
 </head>
 <body>
 <div class="tarot-intro" id="tarot-intro" aria-label="Интерактивная карта Таро">
@@ -37,7 +37,7 @@
 <a class="skip-link" href="#story">К содержанию</a>
 <header class="header">
   <nav class="desktop-nav" aria-label="Основная навигация">
-    <a href="#top">Главная</a><a href="#about">Обо мне</a><a href="#gallery">Фото</a><a href="#live">Видео</a><a href="#reviews">Отзывы</a><a href="#contacts">Контакты</a><button class="nav-cta" type="button" data-open aria-label="Оставить заявку"><span class="cta-long">Оставить заявку</span><span class="cta-short" aria-hidden="true">Заявка</span></button>
+    <a href="#top">Главная</a><a href="#about">Обо мне</a><a href="#gallery">Фото</a><a href="#live">Видео</a><a href="#reviews">Отзывы</a><a href="#contacts">Контакты</a>
   </nav>
 </header>
 <main id="story">
@@ -49,7 +49,6 @@
     <h1 class="poster-title" id="hero-title"><span>Владислав</span><em>Логвиненко</em></h1>
     <div class="copy">
       <p class="hero-intro">Ведущий мероприятий по всей России и за границей<br><span>(но это не точно)</span></p>
-      <div class="actions"><button class="button" type="button" data-open>Оставить заявку</button></div>
     </div>
     <div class="art"><img src="img/hero-portrait-cutout-v1.webp" alt="Владислав Логвиненко в чёрном костюме улыбается" width="1024" height="1536" fetchpriority="high"></div>
     <a class="hero-video" href="https://vkvideo.ru/video61488431_456239934?t=3m4s" id="work-link" data-video="456239934" data-extra="&t=3m4s" data-ratio="wide">
@@ -203,43 +202,24 @@
   <p class="rev-all"><a class="text-link" href="https://www.instagram.com/s/aGlnaGxpZ2h0OjE3ODU2MzY3NDQ4NjU3MDQz" target="_blank" rel="noopener">Все отзывы в Instagram →</a> <span class="rev-sep" aria-hidden="true">·</span> <a class="text-link" href="https://vk.ru/wall61488431_13053" target="_blank" rel="noopener">Видео-отзыв во ВКонтакте →</a> <span class="rev-sep" aria-hidden="true">·</span> <a class="text-link" href="https://vk.ru/wall61488431_12893" target="_blank" rel="noopener">Ещё видео-отзыв →</a></p>
 </section>
 <section class="contact-end" id="contacts" aria-labelledby="contacts-title">
-    <div class="copy"><h2 class="sec-title" id="contacts-title">Контакты</h2><div class="actions"><button class="button" type="button" data-open>Оставить заявку</button></div><div class="contact-alternatives"><a class="text-link" data-telegram hidden>Написать в Telegram</a><a class="text-link" data-phone hidden>Позвонить</a><a class="text-link" href="https://www.instagram.com/v.logvinenko/" target="_blank" rel="noopener">Instagram</a><a class="text-link" href="https://vk.com/id61488431" target="_blank" rel="noopener">ВКонтакте</a></div></div>
+    <h2 class="sec-title" id="contacts-title">Контакты</h2>
     <div class="art"><img loading="lazy" decoding="async" src="img/portrait-forest.jpg" alt="Владислав в смокинге среди зелени и светящихся люстр" width="853" height="1280"></div>
+    <div class="visit-card">
+      <p class="visit-name">Владислав Логвиненко</p>
+      <a class="visit-number" data-phone hidden>+7 961 127-91-23</a>
+      <div class="visit-links">
+        <a data-telegram hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4 3 11.2l5.6 2.2L18 7l-7 8 6.4 4.6L21 4Z"/><path d="M8.6 13.4 9.4 20l3-3.6"/></svg>Telegram</a>
+        <a data-phone hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.200A2 2 0 0 1 4.100 2h3a2 2 0 0 1 2 1.700 12.800 12.800 0 0 0 .7 2.800 2 2 0 0 1-.45 2.100L8.100 9.900a16 16 0 0 0 6 6l1.270-1.270a2 2 0 0 1 2.110-.45 12.800 12.800 0 0 0 2.810.7A2 2 0 0 1 22 16.900Z"/></svg>Позвонить</a>
+        <a href="https://www.instagram.com/v.logvinenko/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.200" cy="6.800" r=".6"/></svg>Instagram</a>
+        <a href="https://vk.com/id61488431" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 7 7 17l4.500-10M15 7v10M21.500 7 15 12.200 21.500 17"/></svg>ВКонтакте</a>
+      </div>
+    </div>
   </section>
 
 
 <dialog id="video-dialog" aria-label="Видео"><button class="photo-close" type="button" aria-label="Закрыть">✕</button><div class="video-frame"><iframe title="Видео" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe></div></dialog>
 <dialog id="photo-dialog" aria-label="Фото"><button class="photo-close" type="button" aria-label="Закрыть">✕</button><button class="arrow prev" type="button" aria-label="Предыдущее фото">‹</button><img alt=""><button class="arrow next" type="button" aria-label="Следующее фото">›</button></dialog>
-<footer><span>Владислав Логвиненко</span><span>Ведущий свадеб · Москва</span><button type="button" data-open>Оставить заявку</button><a data-telegram hidden>Telegram</a><a data-phone hidden>Позвонить</a><a href="https://www.instagram.com/v.logvinenko/" target="_blank" rel="noopener">Instagram</a><a href="https://vk.com/id61488431" target="_blank" rel="noopener">ВКонтакте</a><a href="#top">Наверх</a></footer>
+<footer><span>Владислав Логвиненко</span><span>Ведущий свадеб · Москва</span><a data-telegram hidden>Telegram</a><a data-phone hidden>Позвонить</a><a href="https://www.instagram.com/v.logvinenko/" target="_blank" rel="noopener">Instagram</a><a href="https://vk.com/id61488431" target="_blank" rel="noopener">ВКонтакте</a><a href="#top">Наверх</a></footer>
 
-<dialog id="contact-dialog" aria-labelledby="dialog-title">
-  <div class="dialog-layout">
-    <div class="dialog-picture"><img loading="lazy" decoding="async" src="img/portrait-velvet.jpg" alt="" width="853" height="1280"></div>
-    <div class="dialog-content">
-      <button class="dialog-close" type="button" aria-label="Закрыть">✕</button>
-      <form id="contact-form">
-        <p class="eyebrow">Знакомство с Владиславом</p>
-        <h2 id="dialog-title">Расскажите<br> <em>о вашем дне</em></h2>
-        <p class="form-intro">Оставьте дату и удобный способ связи.</p>
-        <label>Как вас зовут<input name="name" autocomplete="name" required maxlength="100"></label>
-        <div class="form-row"><label>Дата свадьбы<input name="date" type="date"></label><label>Город и площадка<input name="place" autocomplete="address-level2" maxlength="200"></label></div>
-        <label id="contact-label"><span>Телефон или Telegram</span><input name="contact" autocomplete="tel" required maxlength="100"></label>
-        <label>Что вы задумали<textarea name="details" rows="2" maxlength="1500"></textarea></label>
-        <label class="honeypot" aria-hidden="true">Сайт<input name="website" tabindex="-1" autocomplete="off"></label>
-        <button class="button" id="submit-lead" type="submit">Отправить заявку</button>
-        <a class="text-link direct-telegram" data-telegram hidden>Написать напрямую</a>
-        <p class="form-note">Контактные данные нужны, чтобы связаться с вами по поводу свадьбы.</p>
-        <p id="form-status" role="status"></p>
-      </form>
-      <div id="message-result" hidden>
-        <p class="eyebrow" id="result-eyebrow"></p>
-        <h2 id="result-title"></h2>
-        <p id="result-description"></p>
-        <a class="button" id="send-telegram" hidden target="_blank" rel="noopener">Открыть Telegram</a>
-        <button class="text-button" type="button" id="edit-message">Вернуться к деталям</button>
-      </div>
-    </div>
-  </div>
-</dialog>
 </body>
 </html>

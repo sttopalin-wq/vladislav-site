@@ -591,7 +591,6 @@ function telegramUrl(value) {
 }
 
 const telegram = telegramUrl(config.telegram);
-const endpoint = String(config.leadEndpoint || '').trim();
 document.querySelectorAll('[data-telegram]').forEach(link => {
   link.hidden = !telegram;
   if (telegram) {
@@ -609,127 +608,17 @@ document.querySelectorAll('[data-showreel]').forEach(link => {
   if (config.showreel) link.href = config.showreel;
 });
 
-const dialog = document.querySelector('#contact-dialog');
-const form = document.querySelector('#contact-form');
-const submit = document.querySelector('#submit-lead');
-const formStatus = document.querySelector('#form-status');
-const result = document.querySelector('#message-result');
-const resultEyebrow = document.querySelector('#result-eyebrow');
-const resultTitle = document.querySelector('#result-title');
-const resultDescription = document.querySelector('#result-description');
-const sendTelegram = document.querySelector('#send-telegram');
-let selectedFormat = '';
-let submitting = false;
-let submissionId = '';
-
-if (!endpoint && telegram) {
-  submit.textContent = 'Продолжить в Telegram';
-  document.querySelector('.form-intro').textContent = 'Передадим детали в чат с Владиславом.';
-  document.querySelector('.form-note').textContent = 'После заполнения откроется Telegram с текстом заявки. Отправьте сообщение в чате.';
-  document.querySelector('#contact-label span').textContent = 'Телефон (по желанию)';
-  form.elements.contact.required = false;
-} else if (!endpoint) {
-  submit.hidden = true;
-  formStatus.textContent = 'Отправка заявок временно недоступна.';
+// The visiting card is laid on the photo when the guest reaches it.
+const visitCard = document.querySelector('.visit-card');
+if (!reducedMotion.matches && 'IntersectionObserver' in window) {
+  visitCard.classList.add('is-waiting');
+  const layer = new IntersectionObserver(entries => {
+    if (!entries.some(entry => entry.isIntersecting)) return;
+    layer.disconnect();
+    visitCard.classList.remove('is-waiting');
+  }, {threshold: .2});
+  layer.observe(visitCard);
 }
-document.querySelectorAll('[data-open]').forEach(button => {
-  button.addEventListener('click', () => {
-    selectedFormat = button.dataset.format || '';
-    form.hidden = false;
-    result.hidden = true;
-    closeMenu();
-    dialog.showModal();
-    document.body.classList.add('dialog-open');
-  });
-});
-document.querySelector('.dialog-close').addEventListener('click', () => dialog.close());
-dialog.addEventListener('close', () => document.body.classList.remove('dialog-open'));
-dialog.addEventListener('click', event => {
-  if (event.target !== dialog) return;
-  const bounds = dialog.getBoundingClientRect();
-  if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
-});
-form.addEventListener('input', () => { submissionId = ''; });
-form.addEventListener('submit', async event => {
-  event.preventDefault();
-  if (submitting) return;
-  const fields = Object.fromEntries(new FormData(form));
-  if (fields.website) return;
-  if (!endpoint && telegram) {
-    const lines = [
-      'Владислав, здравствуйте! Хотим обсудить свадьбу.',
-      'Меня зовут ' + fields.name.trim() + '.'
-    ];
-    if (fields.date) {
-      const [year, month, day] = fields.date.split('-');
-      lines.push('Дата: ' + day + '.' + month + '.' + year);
-    }
-    if (fields.place.trim()) lines.push('Город и площадка: ' + fields.place.trim());
-    if (selectedFormat) lines.push('Формат: ' + selectedFormat);
-    if (fields.contact.trim()) lines.push('Связь: ' + fields.contact.trim());
-    if (fields.details.trim()) lines.push(fields.details.trim());
-    const destination = new URL(telegram);
-    destination.searchParams.set('text', lines.join('\n'));
-    sendTelegram.href = destination.href;
-    sendTelegram.hidden = false;
-    sendTelegram.textContent = 'Открыть заявку в Telegram';
-    resultEyebrow.textContent = 'Продолжим в чате';
-    resultTitle.textContent = 'Ваши идеи уже собраны';
-    resultDescription.textContent = 'Текст заявки откроется в чате с Владиславом. Нажмите «Отправить» в Telegram.';
-    form.hidden = true;
-    result.hidden = false;
-    window.open(destination.href, '_blank', 'noopener');
-    sendTelegram.focus();
-    return;
-  }
-  if (!endpoint) return;
-  if (!submissionId) submissionId = crypto.randomUUID();
-  submitting = true;
-  submit.disabled = true;
-  submit.textContent = 'Отправляем…';
-  formStatus.textContent = '';
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 15000);
-  try {
-    const response = await fetch(endpoint, {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
-      signal: controller.signal,
-      body: JSON.stringify({
-        name: fields.name.trim(),
-        contact: fields.contact.trim(),
-        date: fields.date,
-        place: fields.place.trim(),
-        details: fields.details.trim(),
-        format: selectedFormat,
-        submissionId
-      })
-    });
-    if (!response.ok) throw new Error('delivery');
-    resultEyebrow.textContent = 'Заявка отправлена';
-    resultTitle.textContent = 'Спасибо за знакомство';
-    resultDescription.textContent = 'Владислав получил ваши контакты и детали свадьбы.';
-    sendTelegram.hidden = !telegram;
-    if (telegram) sendTelegram.href = telegram;
-    form.hidden = true;
-    result.hidden = false;
-    form.reset();
-    submissionId = '';
-    document.querySelector('#edit-message').focus();
-  } catch {
-    formStatus.textContent = 'Не удалось отправить заявку. Данные сохранены в форме. Попробуйте ещё раз' + (telegram ? ' или напишите в Telegram.' : '.');
-  } finally {
-    clearTimeout(timeout);
-    submitting = false;
-    submit.disabled = false;
-    submit.textContent = 'Отправить заявку';
-  }
-});
-document.querySelector('#edit-message').addEventListener('click', () => {
-  result.hidden = true;
-  form.hidden = false;
-  form.elements.name.focus();
-});
 
 const giftButton = document.getElementById('gift-button');
 if (giftButton) {

@@ -41,7 +41,6 @@
 .hero .copy, .is-pinned .hero .copy { left: 8vw; top: 50%; width: 34vw; position: absolute; z-index: 4; }
 .hero .copy > .hero-intro, .is-pinned .hero .hero-intro { color: var(--ink); font-size: clamp(18px, 1.65vw, 26px); line-height: 1.28; letter-spacing: -.025em; margin: 0; max-width: 24ch; }
 .hero-intro > span { color: var(--accent-soft); }
-.hero .actions, .is-pinned .hero .actions { margin-top: 16px; }
 .zodiac-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 14px; max-width: 440px; }
 .zodiac-card { position: relative; text-align: left; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--line); background: rgba(48, 38, 51, .78); color: var(--ink); font: inherit; cursor: pointer; transition: border-color .2s, background-color .2s, transform .2s; min-height: 62px; display: flex; align-items: center; }
 .zodiac-card:hover { border-color: var(--accent); transform: translateY(-2px); }
@@ -81,7 +80,6 @@
   .hero .copy, .is-pinned .hero .copy { top: 49%; }
   .hero .copy > .hero-intro, .is-pinned .hero .hero-intro { font-size: 23px; }
   .hero-video { top: 64%; width: 145px; }
-  .hero .actions, .is-pinned .hero .actions { margin-top: 16px; }
 }
 @media (max-width: 760px) {
   .hero { min-height: 800px; }
@@ -91,12 +89,10 @@
   .hero .art, .is-pinned .hero .art { left: 71%; top: 34%; width: 68vw; height: 53%; }
   .hero .copy, .is-pinned .hero .copy { left: 7vw; top: 35%; width: 46vw; }
   .hero .copy > .hero-intro, .is-pinned .hero .copy > .hero-intro { font-size: clamp(16px, 4.4vw, 24px); line-height: 1.3; }
-  .hero .actions, .is-pinned .hero .actions { margin-top: 14px; }
   .zodiac-cards { grid-template-columns: 1fr; gap: 6px; margin-top: 12px; max-width: 100%; }
   .zodiac-card { min-height: 0; padding: 8px 10px; }
   .zodiac-card .card-front { flex-direction: row; align-items: center; gap: 8px; width: 100%; }
   .zodiac-card .card-tap { margin-left: auto; font-size: 10px; }
-  .hero .button { padding: 10px 15px; }
   .hero-video { left: 7vw; top: 66%; width: 32vw; max-width: 155px; }
   .hero-video-label { font-size: 13px; }
   .hero-video-label > span { font-size: 12px; }
