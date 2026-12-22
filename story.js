@@ -164,7 +164,7 @@ function readProgress() {
   const part = currentPart();
   const top = part.element.getBoundingClientRect().top;
   if (top > 0) return part.enter + (part.from - part.enter) * clamp((1 - top / innerHeight) * 1.45); // the carriage is in place before the stage stops
-  if (openFlows() && part === parts[0]) return Math.min(part.to, clamp(-top / innerHeight) * starts[1]);
+  if (openFlows() && part === parts[0]) return Math.min(part.to, clamp(-top / aboutTop) * starts[1]);
   return part.from + (part.to - part.from) * clamp(-top / part.range);
 }
 function scrollFor(progress) {
@@ -219,13 +219,13 @@ function playDuo(on) {
 }
 
 let heroTurn = '';
-const heroMoving = scenes[0].querySelectorAll('.poster-title, .art img, .hero-paper');
+const heroMoving = scenes[0].querySelectorAll('.poster-title, .art img, .hero-paper, .copy, .hero-video');
 function renderStory() {
   scheduled = false;
   const progress = followScroll(readProgress());
   if (deferredImages.length) wakeImages(pinned ? progress : 1);
   updateScrollColors(progress);
-  const turn = String(pinned && !phone.matches ? +ease(range(progress, .025, .12)).toFixed(4) : 0);
+  const turn = String(pinned ? +ease(phone.matches ? range(progress, .002, .105) : range(progress, .025, .12)).toFixed(4) : 0);
   if (turn !== heroTurn) { heroTurn = turn; heroMoving.forEach(element => element.style.setProperty('--hero-turn', turn)); }
   if (!pinned) return;
   if (!spritesAsked && progress >= .5) loadSprites();
@@ -311,7 +311,7 @@ function renderStory() {
   setLayer(carriage, rideIn * (1 - rideOut),
     'translateX(calc(-50% + var(--carriage-stop-x) * ' + (1 - duoLift).toFixed(3) + ' + ' + ((1 - rideIn) * 70 - rideOut * 115).toFixed(3) + 'vw)) translateY(calc(var(--duo-y) * ' + duoLift.toFixed(3) + ')) scale(calc(1 - var(--duo-s) * ' + duoLift.toFixed(3) + '))');
 
-  const hintOpacity = 1 - range(progress, .01, .06);
+  const hintOpacity = 1 - (phone.matches ? range(progress, .001, .012) : range(progress, .01, .06));
   put(scrollHint, 'opacity', +hintOpacity.toFixed(3));
   // A hidden hint must not keep repainting its pulse animation.
   scrollHint.classList.toggle('is-gone', hintOpacity < .01);
@@ -356,7 +356,9 @@ function scheduleRender() {
 let lastWidth = innerWidth;
 let lastHeight = innerHeight;
 
+let aboutTop = innerHeight;
 function measureParts() {
+  aboutTop = Math.max(1, scenes[1].offsetTop);
   parts.forEach(part => { part.range = Math.max(1, part.element.offsetHeight - (pinned ? part.stage.offsetHeight : innerHeight)); });
 }
 function resizeStory(event) {

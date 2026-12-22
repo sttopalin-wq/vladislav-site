@@ -682,3 +682,13 @@ dialog::backdrop { background: var(--backdrop); backdrop-filter: blur(7px); }
   .is-pinned .side-him .gift.is-open .gift-box { bottom: 4vw; }
   .is-pinned .him-note { margin-top: 0; margin-bottom: 0; line-height: var(--him-line, 1.33); }
 }
+/* Phones: the first screen stays and plays its turn while «Обо мне» slides over it */
+@media (max-width: 760px) {
+  .story-open.is-pinned .scene.hero { position: sticky; top: 0; z-index: 1; }
+  .story-open.is-pinned .scene.about { margin-top: 45svh; }
+  .story-open.is-pinned .hero .copy, .story-open.is-pinned .hero .hero-video { filter: opacity(calc(1 - var(--hero-turn, 0) * 1.7)); }
+  .story-open.is-pinned .scene.about { z-index: 3; background: var(--bg); box-shadow: 0 -18px 40px #0006; }
+  .story-open.is-pinned .scene.about::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: url("img/paper-grain.svg") repeat; background-size: 200px; opacity: .19; }
+  .story-open.is-pinned .scene.about { isolation: isolate; }
+  .story-open.is-pinned .scroll-hint { z-index: 2; }
+}
