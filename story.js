@@ -672,18 +672,6 @@ document.querySelectorAll('[data-showreel]').forEach(link => {
   if (config.showreel) link.href = config.showreel;
 });
 
-// The visiting card is laid on the photo when the guest reaches it.
-const visitCard = document.querySelector('.visit-card');
-if (!reducedMotion.matches && 'IntersectionObserver' in window) {
-  visitCard.classList.add('is-waiting');
-  const layer = new IntersectionObserver(entries => {
-    if (!entries.some(entry => entry.isIntersecting)) return;
-    layer.disconnect();
-    visitCard.classList.remove('is-waiting');
-  }, {threshold: .2});
-  layer.observe(visitCard);
-}
-
 const giftButton = document.getElementById('gift-button');
 if (giftButton) {
   const giftBox = giftButton.querySelector('.gift-box');
