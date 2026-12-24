@@ -766,6 +766,7 @@ if (videoDialog) {
   const tiles = [...document.querySelectorAll('[data-video]')];
   let current = 0;
   let pauseTimer = 0;
+  let fromStart = false;
   // On a pause and at the end VK offers other people's videos. The page puts its own screen over them.
   const hideCover = () => { clearTimeout(pauseTimer); cover.hidden = true; };
   const showCover = ended => {
@@ -779,6 +780,7 @@ if (videoDialog) {
   };
   const play = index => {
     current = (index + tiles.length) % tiles.length;
+    fromStart = true;
     const tile = tiles[current];
     hideCover();
     box.classList.toggle('is-tall', tile.dataset.ratio === 'tall');
@@ -798,6 +800,11 @@ if (videoDialog) {
     let data = event.data;
     if (typeof data === 'string') { try { data = JSON.parse(data); } catch { return; } }
     const name = data && data.event;
+    // VK remembers where a video was left and goes on from there. Here every opening starts from the beginning.
+    if (fromStart && (name === 'started' || name === 'timeupdate')) {
+      if (data.time > 2) { fromStart = false; frame.contentWindow.postMessage({method: 'seek', time: 0}, '*'); }
+      else if (name === 'timeupdate' && data.time > 0) fromStart = false;
+    }
     if (name === 'ended') showCover(true);
     // A short wait: moving along the timeline also pauses the player for a moment.
     else if (name === 'paused' && cover.hidden && !document.fullscreenElement) { clearTimeout(pauseTimer); pauseTimer = setTimeout(() => showCover(false), 350); }

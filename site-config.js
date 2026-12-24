@@ -7,5 +7,5 @@ window.SITE_CONFIG = {
   telegram: 'https://t.me/logvinenko10',
   phone: '+79611279123',
   leadEndpoint: '',
-  showreel: 'https://vkvideo.ru/video61488431_456239934?t=3m4s'
+  showreel: 'https://vkvideo.ru/video61488431_456239934'
 };
