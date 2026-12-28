@@ -707,7 +707,7 @@ dialog::backdrop { background: var(--backdrop); backdrop-filter: blur(7px); }
 .hint-curl { --w: 76px; display: block; position: absolute; left: calc(50% - var(--w) * .1333); top: 4px; width: var(--w); height: calc(var(--w) / .9); overflow: visible; fill: none; stroke: var(--accent-soft); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; animation: hint-sway 2.4s ease-in-out 3.5s infinite; }
 .hint-line { stroke-dasharray: 0 2; animation: hint-point .35s ease-out .3s both, hint-draw 1.5s cubic-bezier(.45, .05, .35, 1) .75s forwards, hint-pull .9s cubic-bezier(.5, 0, .2, 1) 2.6s forwards; }
 .hint-head { stroke-dasharray: 0 2; opacity: 0; animation: hint-head .35s ease-out 2.15s forwards; }
-.tarot-intro:not(.is-done) ~ main .hint-curl, .tarot-intro:not(.is-done) ~ main .hint-curl path, .scroll-hint.is-gone .hint-curl, .scroll-hint.is-gone .hint-curl path { animation: none; opacity: 0; }
+.opening.is-waiting ~ main .hint-curl, .opening.is-waiting ~ main .hint-curl path, .scroll-hint.is-gone .hint-curl, .scroll-hint.is-gone .hint-curl path { animation: none; opacity: 0; }
 @media (max-width: 760px) {
   .story-open.is-pinned .scroll-hint { top: calc(100svh - 88px); bottom: auto; width: 64px; height: 80px; }
   .hint-curl { --w: 61px; }

@@ -226,8 +226,61 @@ function playHim(on) {
   himTimers = reveal([[himNote, 'is-on', 0], ...himWords.map((word, n) => [word, 'is-on', 150 + n * 110])], on);
 }
 
+// Where the story is not pinned (phones on their side, very low screens) the carriage scene plays by the clock:
+// it rides in, the phrase writes itself, he waves. It plays again on every visit.
+let rideClock = 0;
+let rideArmed = false;
+let rideWatchers = null;
+function showPhrase(count) {
+  const rest = document.createElement('span');
+  rest.style.opacity = 0;
+  rest.textContent = carriageMessage.slice(count);
+  captionText.replaceChildren(carriageMessage.slice(0, count), rest);
+}
+function stopRide() {
+  cancelAnimationFrame(rideClock);
+  rideClock = 0;
+  rideArmed = false;
+  carriage.classList.remove('is-waiting', 'is-riding');
+}
+function armRide() {
+  stopRide();
+  if (pinned || reducedMotion.matches || !('IntersectionObserver' in window)) return;
+  rideArmed = true;
+  carriage.classList.add('is-waiting');
+  showPhrase(0);
+  if (rideWatchers) return;
+  rideWatchers = [
+    new IntersectionObserver(([entry]) => { if (entry.isIntersecting && rideArmed) playRide(); }, {rootMargin: '0px 0px -25% 0px'}),
+    new IntersectionObserver(([entry]) => { if (!entry.isIntersecting && !pinned && !rideArmed && carriage.getBoundingClientRect().top > innerHeight) armRide(); })
+  ];
+  rideWatchers.forEach(watcher => watcher.observe(carriageCaption));
+}
+function playRide() {
+  rideArmed = false;
+  if (!spritesAsked) loadSprites();
+  carriage.classList.remove('is-waiting');
+  carriage.classList.add('is-riding');
+  const began = performance.now();
+  const tick = now => {
+    const time = (now - began) / 1000;
+    showPhrase(Math.floor(range(time, .7, 2.3) * carriageMessage.length));
+    const bounce = Math.sin(range(time, 0, 1.7) * Math.PI * 4);
+    carriage.style.setProperty('--ride-lift', (-Math.abs(bounce) * 7).toFixed(2) + 'px');
+    carriage.style.setProperty('--ride-tilt', (bounce * .6).toFixed(3) + 'deg');
+    if (spritesReady) {
+      showSpriteFrame(wingSprite, Math.floor(time * 9) % 4);
+      showSpriteFrame(waveSprite, waveSequence[Math.min(waveSequence.length - 1, Math.floor(range(time, 1.9, 4.3) * waveSequence.length))], 3);
+    }
+    if (time < 4.4) rideClock = requestAnimationFrame(tick);
+    else { rideClock = 0; carriage.classList.remove('is-riding'); }
+  };
+  rideClock = requestAnimationFrame(tick);
+}
+
 let heroTurn = '';
-const heroMoving = scenes[0].querySelectorAll('.poster-title, .art img, .hero-paper, .copy, .hero-video');
+const heroMoving = scenes[0].querySelectorAll('.velvet, .poster-title, .art img, .hero-paper, .copy, .hero-video');
+const header = document.querySelector('.header');
 function renderStory() {
   scheduled = false;
   const progress = followScroll(readProgress());
@@ -235,6 +288,7 @@ function renderStory() {
   updateScrollColors(progress);
   const turn = String(pinned ? +ease(phone.matches ? range(progress, .002, .105) : range(progress, .025, .12)).toFixed(4) : 0);
   if (turn !== heroTurn) { heroTurn = turn; heroMoving.forEach(element => element.style.setProperty('--hero-turn', turn)); }
+  header.classList.toggle('on-velvet', pinned ? turn < .7 : scenes[1].getBoundingClientRect().top > innerHeight * .3);
   notePlace(progress);
   if (!pinned) {
     // Without the pinned stage the menu follows the ordinary scroll.
@@ -434,7 +488,8 @@ function resizeStory(event) {
   if (widthChanged) { turnFrom = place; turnedAt = performance.now(); }
   const turning = performance.now() - turnedAt < 700;
   const savedPlace = turning ? turnFrom : place;
-  pinned = !reducedMotion.matches && innerHeight >= 620;
+  pinned = !reducedMotion.matches && (innerHeight >= 620 || (innerWidth > 1000 && innerHeight >= 520));
+  if (pinned) stopRide();
   parts.forEach(({element}) => {
     element.classList.toggle('is-pinned', pinned);
     element.style.removeProperty('height');
@@ -472,6 +527,7 @@ function resizeStory(event) {
     duoPanel.style.removeProperty('visibility');
     duoPanel.inert = false;
     styleCache = new WeakMap();
+    armRide();
     if (wasPinned) playDuo(true);
     returnToPlace(savedPlace);
     renderStory();
@@ -504,7 +560,7 @@ function storyOnScreen() {
   return pinned && box.top <= 2 && box.bottom >= innerHeight - 2;
 }
 function stepScene(dir) {
-  if (!storyOnScreen() || !document.body || document.querySelector('dialog[open]') || document.getElementById('tarot-intro')) return false;
+  if (!storyOnScreen() || !document.body || document.querySelector('dialog[open]') || document.getElementById('opening')) return false;
   const progress = readProgress();
   const stops = currentPart() === parts[0] ? [0, .145] : [.59, .637, .73, .835];
   let at = 0;
@@ -542,47 +598,20 @@ function hashTarget(hash) {
   return scenes.findIndex(scene => '#' + scene.id === hash);
 }
 
-const tarotIntro = document.getElementById('tarot-intro');
-const tarotCard = document.getElementById('tarot-card');
-const tarotArrow = document.querySelector('.tarot-hint-arrow');
-function fitTarotArrow() {
-  if (!tarotArrow || !tarotCard) return;
-  tarotArrow.style.width = '';
-  tarotArrow.style.height = '';
-  if (phone.matches && innerHeight >= innerWidth) {
-    const h = tarotCard.getBoundingClientRect().top - tarotArrow.getBoundingClientRect().top - 14;
-    if (h > 30) tarotArrow.style.height = Math.round(Math.min(h, 120)) + 'px';
-    return;
+// The velvet hangs closed until his portrait is ready, then parts by itself.
+const opening = document.getElementById('opening');
+if (opening) {
+  if (scrollY > 40 || location.hash.length > 1) opening.remove();
+  else {
+    opening.classList.add('is-waiting');
+    const pause = time => new Promise(done => setTimeout(done, time));
+    const portrait = document.querySelector('#top .art img');
+    const ready = Promise.all([portrait.decode ? portrait.decode().catch(() => {}) : 0, document.fonts ? document.fonts.ready : 0]);
+    Promise.all([pause(650), Promise.race([ready, pause(3000)])]).then(() => {
+      opening.classList.replace('is-waiting', 'is-open');
+      setTimeout(() => opening.remove(), reducedMotion.matches ? 600 : 2500);
+    });
   }
-  const w = tarotCard.getBoundingClientRect().left - tarotArrow.getBoundingClientRect().left - 18;
-  if (w > 24) tarotArrow.style.width = Math.round(w) + 'px';
-}
-fitTarotArrow();
-addEventListener('resize', fitTarotArrow);
-addEventListener('load', fitTarotArrow);
-
-if (tarotIntro && tarotCard) {
-  let tarotStarted = false;
-  tarotCard.addEventListener('click', () => {
-    if (tarotStarted) return;
-    tarotStarted = true;
-    const targetArt = document.querySelector('.hero .art');
-    const cardRect = tarotCard.getBoundingClientRect();
-    const artRect = targetArt ? targetArt.getBoundingClientRect() : cardRect;
-    const dx = (artRect.left + artRect.width / 2) - (cardRect.left + cardRect.width / 2);
-    const dy = (artRect.top + artRect.height / 2) - (cardRect.top + cardRect.height / 2);
-    const scale = Math.max(.5, Math.min(1.5, artRect.height / Math.max(1, cardRect.height)));
-    tarotIntro.classList.add('is-fading');
-    tarotCard.classList.add('is-docking');
-    tarotCard.style.transform = `translate(calc(-50% + ${dx}px), ${dy}px) scale(${scale})`;
-    setTimeout(() => {
-      tarotCard.style.transform = `translate(calc(-50% + ${dx}px), ${dy}px) scale(${scale}) rotateY(180deg)`;
-      setTimeout(() => {
-        tarotIntro.classList.add('is-done');
-        setTimeout(() => tarotIntro.remove(), 650);
-      }, 1050);
-    }, 1050);
-  });
 }
 
 document.querySelectorAll('.zodiac-card').forEach(card => {
@@ -898,17 +927,6 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { du
 if (window.ResizeObserver) new ResizeObserver(fitDuo).observe(duoPanel);
 addEventListener('orientationchange', () => setTimeout(fitSceneArt, 300));
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitSceneArt);
-
-// Outside the pinned story the carriage rides in once, when the guest reaches its phrase.
-if (!pinned && !reducedMotion.matches && 'IntersectionObserver' in window) {
-  carriage.classList.add('is-waiting');
-  const ride = new IntersectionObserver(entries => {
-    if (!entries.some(entry => entry.isIntersecting)) return;
-    ride.disconnect();
-    carriage.classList.remove('is-waiting');
-  }, {rootMargin: '0px 0px -25% 0px'});
-  ride.observe(carriageCaption);
-}
 
 // Outside the pinned story (short screens, reduced motion) both chains simply appear.
 if ('IntersectionObserver' in window) {

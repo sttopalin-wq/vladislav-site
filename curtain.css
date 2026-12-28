@@ -1,0 +1,96 @@
+/* The velvet from his own portrait: a curtain that opens the site and hangs behind him on the first screen.
+   Loaded last; the first screen lives under #top. */
+:root { --h: 1vh; --velvet-w: max(100vw, 90vh); }
+@supports (height: 1svh) { :root { --h: 1svh; --velvet-w: max(100vw, 90svh); } }
+
+/* ===== First screen: he stands large in front of the curtain, the name lies across ===== */
+#top { --edge: 3.4vw; --foot: clamp(60px, calc(var(--h) * 13), 170px); min-height: 0; overflow: hidden; background: none; }
+/* The whole picture melts into the page, so «Обо мне» begins without an edge */
+#top .hero-set { position: absolute; inset: 0; z-index: 0; overflow: hidden; isolation: isolate; --melt: linear-gradient(#000 58%, #000000d9 68%, #00000085 80%, #0000002e 91%, transparent); -webkit-mask-image: var(--melt); mask-image: var(--melt); }
+.story:not(.is-pinned) #top { height: calc(var(--h) * 100); min-height: 300px; padding: 0; }
+#top .velvet { position: absolute; inset: 0; z-index: 0; background: url("img/velvet-curtain.webp") 50% 0 / var(--velvet-w) 100% no-repeat; transform: scale(calc(1 + var(--hero-turn, 0) * .06)); }
+#top .art { left: 50%; top: auto; bottom: calc(var(--h) * -13); width: calc(var(--h) * 70.67); height: calc(var(--h) * 106); z-index: 1; }
+#top .art img { filter: contrast(1.04); mask-image: none; -webkit-mask-image: none; }
+#top .hero-shade { position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(#0e070a99, transparent 20%), linear-gradient(transparent 44%, #160b10b8 74%, #1c1219); }
+#top #hero-title { left: 0; right: 0; top: auto; bottom: var(--foot); width: auto; z-index: 3; color: #f5eee7; white-space: nowrap; line-height: 1; letter-spacing: -.045em; }
+#top #hero-title > span { margin-left: 6.4vw; font-size: clamp(34px, min(5.4vw, calc(var(--h) * 11)), 150px); line-height: 1; letter-spacing: -.035em; }
+#top #hero-title > em { margin: 0 auto; color: inherit; font-style: italic; font-size: min(16vw, calc(var(--h) * 31)); line-height: .86; }
+#top .copy { left: auto; right: var(--edge); top: 25%; width: min(24vw, calc(var(--h) * 40)); }
+#top .copy > .hero-intro { max-width: none; font-size: clamp(14px, min(1.35vw, calc(var(--h) * 2.7)), 34px); line-height: 1.36; }
+
+/* The promo picture: larger than before, level with the intro on the other side */
+#top .hero-video { left: calc(var(--edge) + .8vw); top: 17%; width: min(25vw, calc(var(--h) * 44)); rotate: none; }
+#top .hero-video-image { rotate: -4deg; transition: rotate .2s; }
+#top .hero-video:hover .hero-video-image { rotate: 0deg; }
+#top .hero-video-label { padding-top: 14px; text-shadow: 0 1px 8px #0e070a; }
+#top .hero-video-label > span { color: #e6d8d6; }
+
+/* The page colour rises over him with the scroll, without an edge */
+#top .hero-paper { left: 0; width: 100%; bottom: -200%; height: 200%; z-index: 5; rotate: none; clip-path: none; box-shadow: none; background: linear-gradient(transparent, var(--bg) 36%); translate: 0 calc(var(--hero-turn, 0) * var(--h) * -175); }
+#top .hero-paper::after { display: none; }
+.header.on-velvet { background: linear-gradient(#0e070acc, transparent); }
+.header.on-velvet .desktop-nav a:not(:hover):not([aria-current]) { color: #f5eee7; }
+
+/* Wide windows: the name gives way so that the promo keeps its size and its words stay clear */
+@media (min-width: 761px) and (min-aspect-ratio: 17/10) {
+  #top #hero-title > span { font-size: calc(var(--h) * 9); }
+  #top #hero-title > em { font-size: min(16vw, calc(var(--h) * 28)); }
+  #top .hero-video { top: 14.5%; }
+}
+@media (max-height: 619px) and (orientation: landscape) {
+  #top { --foot: 11%; }
+  #top .hero-video { top: 15%; width: min(24vw, calc(var(--h) * 40)); }
+  #top .hero-video-label { padding-top: 8px; }
+}
+@media (min-width: 761px) and (max-aspect-ratio: 4/5) {
+  #top { --foot: calc(var(--h) * 11); }
+  #top .art { bottom: calc(var(--h) * -4); width: 118vw; height: 177vw; max-height: calc(var(--h) * 96); }
+  #top .hero-video { left: var(--edge); top: auto; bottom: calc(var(--foot) + 25vw); width: 31vw; }
+  #top .copy { top: 9%; width: 27vw; }
+  #top #hero-title > span { margin-left: 6vw; }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  #top { --edge: 14px; --promo: min(46vw, calc(var(--h) * 34)); --bottom: max(20px, env(safe-area-inset-bottom)); --foot: calc(var(--bottom) + var(--promo) * .606 + 24px); }
+  #top .art { width: 134vw; height: 201vw; bottom: auto; top: max(118px, calc(var(--h) * 100 - 172vw)); }
+  #top .hero-shade { background: linear-gradient(#0e070ab3, transparent 24%), linear-gradient(transparent 42%, #160b10c7 68%, #1c1219 86%); }
+  #top #hero-title > span { margin-left: 5vw; font-size: 11vw; }
+  #top #hero-title > em { font-size: 16.6vw; }
+  #top .copy { left: var(--edge); right: auto; top: 58px; width: 17em; }
+  #top .copy > .hero-intro { font-size: 16px; }
+  #top .hero-video { display: flex; align-items: flex-start; gap: 14px; left: calc(var(--edge) + 4px); right: 76px; top: auto; bottom: calc(var(--bottom) + 4px); width: auto; max-width: none; }
+  #top .hero-video-image { flex: none; width: var(--promo); rotate: -3deg; }
+  #top .hero-video-label { padding: 4px 0 0; font-size: 14px; line-height: 1.35; }
+  #top .hero-video-label > span { margin-top: 4px; white-space: nowrap; font-size: 13px; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+  .story-open.is-pinned .scroll-hint { left: calc(100% - 40px); top: calc(var(--h) * 100 - 92px); }
+}
+@media (min-width: 2000px) and (min-height: 1000px) {
+  #top .hero-video-label { font-size: calc(var(--u) * .85); }
+  #top .hero-video-label > span { font-size: calc(var(--u) * .78); }
+}
+
+/* Phones: «Обо мне» slides over the first screen; its colour comes in gradually ahead of it */
+@media (max-width: 760px) {
+  #top .hero-paper { display: none; }
+  .story-open.is-pinned .scene.about { box-shadow: none; }
+  .story-open.is-pinned .scene.about::before { -webkit-mask-image: linear-gradient(transparent, #000 160px); mask-image: linear-gradient(transparent, #000 160px); }
+  .story-open.is-pinned .scene.about::after { content: ""; position: absolute; left: 0; right: 0; bottom: calc(100% - 1px); height: calc(var(--h) * 45); pointer-events: none; background: linear-gradient(transparent, var(--bg)); }
+}
+
+/* ===== The opening: two halves of the same velvet gather to the sides ===== */
+.opening { position: fixed; inset: 0; z-index: 120; overflow: hidden; pointer-events: none; animation: opening-leave .01s 7s forwards; }
+.opening::before { content: ""; position: absolute; inset: 0; background: #0b0508; opacity: .72; transition: opacity 1.9s ease .15s; }
+.opening i { position: absolute; top: -1%; bottom: -1%; width: 50.3%; background: #2a0408 url("img/velvet-curtain.webp") no-repeat; background-size: var(--velvet-w) 100%; will-change: transform; transition: transform 2.2s cubic-bezier(.62, .02, .22, 1); }
+.opening i:first-of-type { left: 0; background-position: right calc(var(--velvet-w) / -2 + .3vw) top 0; transform-origin: 0 0; }
+.opening i:last-of-type { right: 0; background-position: calc(var(--velvet-w) / -2 + .3vw) 0; transform-origin: 100% 0; }
+.opening i::before { content: ""; position: absolute; inset: 0 0 0 auto; width: 120px; background: linear-gradient(90deg, transparent, #0b0508d9); }
+.opening i:last-of-type::before { inset: 0 auto 0 0; rotate: 180deg; }
+.opening.is-open::before { opacity: 0; }
+.opening.is-open i:first-of-type { transform: translateX(-62%) scaleX(.58); }
+.opening.is-open i:last-of-type { transform: translateX(62%) scaleX(.58); }
+.opening.is-waiting ~ main #top * { animation-play-state: paused; }
+@keyframes opening-leave { to { visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) {
+  .opening, .opening i { transition: opacity .5s ease; }
+  .opening.is-open { opacity: 0; }
+  .opening.is-open i:first-of-type, .opening.is-open i:last-of-type { transform: none; }
+}
