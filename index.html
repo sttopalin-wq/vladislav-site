@@ -13,17 +13,30 @@
 <link rel="preload" href="fonts/onest-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts.css?v=28">
 <link rel="preload" href="img/hero-portrait-cutout-v1.webp" as="image">
-<link rel="preload" href="img/velvet-curtain.webp" as="image" fetchpriority="high">
+<link rel="preload" href="img/tarot-card-v2.jpg" as="image" fetchpriority="high">
+<link rel="preload" href="img/velvet-curtain-v3.webp" as="image" fetchpriority="high">
 <link rel="stylesheet" href="story.css?v=98">
 <link rel="stylesheet" href="hero.css?v=47">
 <link rel="stylesheet" href="fit.css?v=5">
 <link rel="stylesheet" href="type.css?v=2">
-<link rel="stylesheet" href="curtain.css?v=1">
+<link rel="stylesheet" href="curtain.css?v=5">
 <script src="site-config.js?v=12" defer></script>
-<script src="story.js?v=97" defer></script>
+<script src="story.js?v=98" defer></script>
 </head>
 <body>
-<div class="opening" id="opening" aria-hidden="true"><i></i><i></i></div>
+<div class="opening" id="opening">
+  <i></i><i></i>
+  <div class="opening-table">
+    <p class="opening-say">Ваш ведущий уже <em>выбран звёздами</em></p>
+    <button class="opening-card" id="opening-card" type="button" aria-label="Откройте карту">
+      <span class="opening-turn">
+        <img src="img/tarot-card-v2.jpg" alt="" width="812" height="1223" fetchpriority="high">
+        <img src="img/tarot-card-back-v2.jpg" alt="" width="827" height="1248">
+      </span>
+    </button>
+    <p class="opening-hint">Откройте карту</p>
+  </div>
+</div>
 <a class="skip-link" href="#story">К содержанию</a>
 <header class="header">
   <nav class="desktop-nav" aria-label="Основная навигация">

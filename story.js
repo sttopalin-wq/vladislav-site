@@ -598,19 +598,59 @@ function hashTarget(hash) {
   return scenes.findIndex(scene => '#' + scene.id === hash);
 }
 
-// The velvet hangs closed until his portrait is ready, then parts by itself.
+// The velvet hangs closed with a tarot card on it. The card turns over, and while the curtain parts
+// the man drawn on it grows into his own portrait.
 const opening = document.getElementById('opening');
 if (opening) {
+  const card = document.getElementById('opening-card');
+  const portrait = document.querySelector('#top .art');
+  const behind = [...document.body.children].filter(element => element !== opening && !/^(SCRIPT|DIALOG)$/.test(element.tagName));
+  const pause = time => new Promise(done => setTimeout(done, time));
+  const calm = reducedMotion.matches;
+  const freePage = () => behind.forEach(element => { element.inert = false; });
+  const skip = () => { freePage(); opening.remove(); };
   if (scrollY > 40 || location.hash.length > 1) opening.remove();
   else {
+    let turned = false;
     opening.classList.add('is-waiting');
-    const pause = time => new Promise(done => setTimeout(done, time));
-    const portrait = document.querySelector('#top .art img');
-    const ready = Promise.all([portrait.decode ? portrait.decode().catch(() => {}) : 0, document.fonts ? document.fonts.ready : 0]);
-    Promise.all([pause(650), Promise.race([ready, pause(3000)])]).then(() => {
+    behind.forEach(element => { element.inert = true; });
+    // The page stays where it is until the card is opened.
+    const hold = event => { if (event.cancelable && !event.ctrlKey) event.preventDefault(); };
+    opening.addEventListener('wheel', hold, {passive: false});
+    opening.addEventListener('touchmove', event => { if (event.touches.length === 1) hold(event); }, {passive: false});
+    const keys = event => {
+      if (!opening.isConnected) removeEventListener('keydown', keys, true);
+      else if (event.key === 'Escape') openCard();
+      else if (/^(Arrow|Page|Home$|End$)/.test(event.key) || (event.key === ' ' && event.target !== card)) event.preventDefault();
+    };
+    addEventListener('keydown', keys, true);
+    // A browser that returns the guest to the middle of the page needs no card.
+    addEventListener('load', () => setTimeout(() => { if (!turned && scrollY > 40) skip(); }, 60));
+    const growIntoPortrait = () => {
+      const from = card.getBoundingClientRect();
+      const box = portrait.getBoundingClientRect();
+      const width = Math.min(box.width, box.height / 1.5);
+      const height = width * 1.5;
+      const scale = 1.394 * width / from.width;
+      // The eyes in both pictures, as shares of their width and height
+      const x = box.left + (box.width - width) / 2 + width * .483 - (from.left + from.width * (.5 + .0017 * scale));
+      const y = box.bottom - height + height * .1444 - (from.top + from.height * (.5 - .1652 * scale));
+      card.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${scale.toFixed(4)})`;
+    };
+    const openCard = async () => {
+      if (turned) return;
+      turned = true;
+      const pictures = [portrait.querySelector('img'), card.querySelector('img:last-child')].map(image => image.decode ? image.decode().catch(() => {}) : 0);
+      await Promise.race([Promise.all(pictures), pause(1500)]);
+      opening.classList.add('is-turned');
+      await pause(calm ? 700 : 1300);
+      scrollTo({top: 0, behavior: 'instant'});
+      if (!calm) growIntoPortrait();
+      freePage();
       opening.classList.replace('is-waiting', 'is-open');
-      setTimeout(() => opening.remove(), reducedMotion.matches ? 600 : 2500);
-    });
+      setTimeout(() => opening.remove(), calm ? 600 : 2500);
+    };
+    card.addEventListener('click', openCard);
   }
 }
 
